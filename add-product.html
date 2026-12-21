@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إضافة منتج — الأخ سهيل للأثاث المنزلي</title>
+<meta name="description" content="لوحة إدارة المنتجات: أضف قطعة أثاث جديدة بالصورة والسعر والمقاسات، أو عدّل منتجاتك الحالية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="admin">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">س</span>
+      <span class="brand-text"><strong>الأخ سهيل</strong><span>لبيع الأثاث المنزلي</span></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="index.html#products">المنتجات</a>
+      <a href="discounts.html">التخفيضات</a>
+      <a href="add-product.html" aria-current="page">إضافة منتج</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="tel:0662492612">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span>0662492612</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="فتح القائمة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <a href="index.html">الرئيسية</a><span>/</span><span>إضافة منتج</span>
+      </nav>
+      <h1>إدارة المنتجات</h1>
+      <p>أضف قطعة جديدة أو عدّل منتجًا موجودًا. ما تحفظه هنا يظهر فورًا في صفحة المنتجات وصفحة التخفيضات.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <div>
+          <strong>ملاحظة مهمة:</strong> في هذه النسخة تُحفظ المنتجات داخل هذا المتصفح فقط (على جهازك).
+          لنشرها لكل الزوار على الإنترنت نحتاج قاعدة بيانات — راجع الملاحظات أسفل الصفحة.
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 id="formTitle" style="font-size:22px">إضافة منتج جديد</h2>
+        <p style="color:var(--muted);margin-top:-6px">املأ الحقول الأساسية على الأقل: الاسم، الفئة، والسعر.</p>
+
+        <form id="productForm" novalidate>
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="pName">اسم المنتج *</label>
+              <input type="text" id="pName" placeholder="مثال: خزانة ملابس 3 أبواب" required>
+            </div>
+
+            <div class="field">
+              <label for="pCategory">الفئة *</label>
+              <select id="pCategory" required></select>
+            </div>
+
+            <div class="field">
+              <label for="pPrice">السعر الحالي (دج) *</label>
+              <input type="number" id="pPrice" min="0" step="500" placeholder="45000" required>
+            </div>
+
+            <div class="field">
+              <label for="pOldPrice">السعر قبل التخفيض (دج) <span class="hint">اتركه فارغًا إن لم يكن هناك تخفيض</span></label>
+              <input type="number" id="pOldPrice" min="0" step="500" placeholder="55000">
+            </div>
+
+            <div class="field full">
+              <label>المقاسات (سم)</label>
+              <div class="field-row">
+                <input type="number" id="pW" min="0" placeholder="العرض" aria-label="العرض بالسنتيمتر">
+                <input type="number" id="pD" min="0" placeholder="العمق" aria-label="العمق بالسنتيمتر">
+                <input type="number" id="pH" min="0" placeholder="الارتفاع" aria-label="الارتفاع بالسنتيمتر">
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="pDesc">وصف المنتج</label>
+              <textarea id="pDesc" placeholder="نوع الخشب، الحالة، ما يشمله العرض…"></textarea>
+            </div>
+
+            <div class="field full">
+              <label>صورة المنتج</label>
+              <label class="upload" for="pImage">
+                <input type="file" id="pImage" accept="image/*">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <p><strong>اضغط لاختيار صورة</strong> من جهازك (JPG أو PNG)</p>
+              </label>
+              <div class="upload-preview" id="imgPreview"><img alt="معاينة الصورة"></div>
+            </div>
+
+            <div class="field full" style="display:flex;flex-direction:row;align-items:center;gap:10px">
+              <input type="checkbox" id="pFeatured" style="width:18px;height:18px">
+              <label for="pFeatured" style="margin:0">إبراز المنتج في المقدمة (شارة «مميّز»)</label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">حفظ المنتج</button>
+            <button type="button" class="btn btn-ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-head" style="margin-top:52px">
+        <div>
+          <span class="kicker">قائمة المنتجات</span>
+          <h2 style="font-size:24px">كل ما هو معروض حاليًا</h2>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-ghost btn-sm" id="exportBtn">تنزيل نسخة (JSON)</button>
+          <label class="btn btn-ghost btn-sm" for="importFile" style="cursor:pointer">استيراد نسخة</label>
+          <input type="file" id="importFile" accept="application/json" hidden>
+          <button class="btn btn-ghost btn-sm" id="resetBtn">استعادة الأصلية</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin">
+          <thead>
+            <tr>
+              <th>الصورة</th>
+              <th>المنتج</th>
+              <th>السعر</th>
+              <th>المقاسات (ع×ع×ا)</th>
+              <th>مميّز</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="note" style="margin-top:34px;background:var(--cream-2);border-color:var(--line);color:var(--wood-800)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/></svg>
+        <div>
+          <strong>لنشر المنتجات لكل الزوار:</strong>
+          الحل الأبسط هو استخدام قاعدة بيانات جاهزة (مثل Supabase أو Firebase) مع نفس هذه الواجهة،
+          أو ربط الموقع بلوحة تحكم (CMS) مثل Strapi. أرسل لي كلمة «نشر» وأجهّز لك النسخة المتصلة.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="brand-mark">س</span>
+          <span class="brand-text"><strong>الأخ سهيل</strong><span>لبيع الأثاث المنزلي</span></span>
+        </a>
+        <p style="margin-top:14px">أثاث منزلي بأسعار في المتناول ومقاسات واضحة، مع خدمة معاينة قبل الشراء وتواصل مباشر مع صاحب المتجر.</p>
+        <div class="socials">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg></a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="تيك توك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1v5.9c0 3.4-2.4 5.7-5.5 5.7A5.4 5.4 0 0 1 5 14.5c0-3.3 2.8-5.7 6-5.3v2.7c-.4-.1-.8-.2-1.2-.2-1.4 0-2.4 1-2.4 2.4 0 1.5 1 2.5 2.4 2.5 1.5 0 2.5-1 2.5-2.6V3H16z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>روابط سريعة</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="index.html#products">كل المنتجات</a></li>
+          <li><a href="discounts.html">التخفيضات</a></li>
+          <li><a href="add-product.html">إضافة منتج</a></li>
+          <li><a href="contact.html">تواصل معنا</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>الفئات</h4>
+        <ul class="footer-links">
+          <li><a href="index.html#products">صالونات</a></li>
+          <li><a href="index.html#products">غرف نوم</a></li>
+          <li><a href="index.html#products">طاولات</a></li>
+          <li><a href="index.html#products">خزائن</a></li>
+          <li><a href="index.html#products">ديكور</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>معلومات التواصل</h4>
+        <ul class="footer-contact">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
+            <a href="tel:0662492612" dir="ltr">0662492612</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>شارع السوق — وسط المدينة</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>السبت – الخميس: من <bdi dir="ltr">9:00</bdi> إلى <bdi dir="ltr">18:00</bdi></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> الأخ سهيل للأثاث المنزلي — جميع الحقوق محفوظة.</span>
+      <span>صُنع بعناية لعرض الأثاث بشكل واضح وبسيط.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/store.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
