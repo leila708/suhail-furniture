@@ -3,9 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إضافة منتج — أثاثي</title>
-<meta name="description" content="لوحة إدارة منتجات أثاثي: أضف قطعة أثاث جديدة بالصورة والسعر والمقاسات وسعر التوصيل والتركيب.">
+<title>لوحة التحكم — أثاثي</title>
+<meta name="description" content="لوحة تحكم أثاثي: إدارة المنتجات والمحذوفات والنسخ الاحتياطية وإعدادات المتجر والمستخدمين مع صلاحيات لكل دور.">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#ff7a45">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="أثاثي">
+<link rel="apple-touch-icon" sizes="180x180" href="generated/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="generated/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="generated/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -23,7 +33,7 @@
       <a href="index.html">الرئيسية</a>
       <a href="index.html#products">المنتجات</a>
       <a href="discounts.html">التخفيضات</a>
-      <a href="add-product.html" aria-current="page">إضافة منتج</a>
+      <a href="add-product.html" aria-current="page">لوحة التحكم</a>
       <a href="contact.html">تواصل معنا</a>
     </nav>
     <div class="header-actions">
@@ -45,10 +55,10 @@
     <div class="container">
       <div class="page-head-inner">
         <nav class="crumbs" aria-label="مسار التنقل">
-          <a href="index.html">الرئيسية</a><span>/</span><span>إضافة منتج</span>
+          <a href="index.html">الرئيسية</a><span>/</span><span>لوحة التحكم</span>
         </nav>
-        <h1>إدارة <span class="grad">المنتجات</span></h1>
-        <p>أضف قطعة جديدة أو عدّل منتجًا موجودًا — بما في ذلك سعر التوصيل والتركيب. ما تحفظه يظهر فورًا في صفحة المنتجات والتخفيضات.</p>
+        <h1>لوحة <span class="grad">التحكم</span></h1>
+        <p>أضف المنتجات وعدّلها، استعد المحذوفات، احفظ نسخًا احتياطية للموقع واسترجعها، واضبط الإعدادات — كل ذلك حسب دورك وصلاحياتك.</p>
       </div>
     </div>
   </section>
@@ -56,127 +66,413 @@
   <section class="section" style="padding-top:34px">
     <div class="container">
 
-      <div class="note">
+      <!-- شاشة التحميل -->
+      <div class="note" id="bootNote">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-        <div>
-          <strong>ملاحظة مهمة:</strong> في هذه النسخة تُحفظ المنتجات داخل هذا المتصفح فقط (على جهازك).
-          لنشرها لكل الزوار على الإنترنت نحتاج قاعدة بيانات — راجع الملاحظات أسفل الصفحة.
-        </div>
+        <div><strong>جارٍ تجهيز لوحة التحكم…</strong></div>
       </div>
 
-      <div class="form-card">
-        <h2 id="formTitle" style="font-size:22px">إضافة منتج جديد</h2>
-        <p style="color:var(--muted);margin-top:-6px">املأ الحقول الأساسية على الأقل: الاسم، الفئة، والسعر.</p>
-
-        <form id="productForm" novalidate>
-          <div class="form-grid">
-
-            <div class="field">
-              <label for="pName">اسم المنتج *</label>
-              <input type="text" id="pName" placeholder="مثال: خزانة ملابس 3 أبواب" required>
+      <!-- بطاقة تسجيل الدخول (الوضع السحابي فقط) -->
+      <div class="auth-wrap" id="authCard" hidden>
+        <div class="form-card auth-card">
+          <div class="auth-brand">
+            <span class="brand-mark">أ</span>
+            <div>
+              <h2 style="font-size:22px;margin:0">لوحة تحكم أثاثي</h2>
+              <p style="color:var(--muted);margin:4px 0 0">سجّل الدخول بحسابك للوصول إلى الصلاحيات الممنوحة لك.</p>
             </div>
+          </div>
 
-            <div class="field">
-              <label for="pCategory">الفئة *</label>
-              <select id="pCategory" required></select>
-            </div>
+          <div class="seg" role="tablist" aria-label="دخول أو حساب جديد">
+            <button type="button" class="seg-btn active" data-auth-tab="login" role="tab" aria-selected="true">تسجيل الدخول</button>
+            <button type="button" class="seg-btn" data-auth-tab="signup" role="tab" aria-selected="false">إنشاء حساب</button>
+          </div>
 
-            <div class="field">
-              <label for="pPrice">السعر الحالي (دج) *</label>
-              <input type="number" id="pPrice" min="0" step="500" placeholder="45000" required>
-            </div>
-
-            <div class="field">
-              <label for="pOldPrice">السعر قبل التخفيض (دج) <span class="hint">اتركه فارغًا إن لم يكن هناك تخفيض</span></label>
-              <input type="number" id="pOldPrice" min="0" step="500" placeholder="55000">
-            </div>
-
-            <div class="field">
-              <label for="pDelivery">سعر التوصيل (دج)</label>
-              <input type="number" id="pDelivery" min="0" step="100" placeholder="2000">
-              <span class="hint">فارغ = السعر الافتراضي (2,000 دج) — و0 = توصيل مجاني</span>
-            </div>
-
-            <div class="field">
-              <label for="pInstall">سعر التركيب (دج)</label>
-              <input type="number" id="pInstall" min="0" step="100" placeholder="1500">
-              <span class="hint">فارغ = السعر الافتراضي (1,500 دج) — و0 = لا يحتاج تركيب</span>
-            </div>
-
-            <div class="field full">
-              <label>المقاسات (سم)</label>
-              <div class="field-row">
-                <input type="number" id="pW" min="0" placeholder="العرض" aria-label="العرض بالسنتيمتر">
-                <input type="number" id="pD" min="0" placeholder="العمق" aria-label="العمق بالسنتيمتر">
-                <input type="number" id="pH" min="0" placeholder="الارتفاع" aria-label="الارتفاع بالسنتيمتر">
+          <form id="loginForm" novalidate>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="loginEmail">البريد الإلكتروني *</label>
+                <input type="email" id="loginEmail" autocomplete="username" placeholder="name@example.com" dir="ltr" required>
+              </div>
+              <div class="field full">
+                <label for="loginPassword">كلمة المرور *</label>
+                <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" dir="ltr" required>
               </div>
             </div>
-
-            <div class="field full">
-              <label for="pDesc">وصف المنتج</label>
-              <textarea id="pDesc" placeholder="نوع الخشب، الحالة، ما يشمله العرض…"></textarea>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="loginBtn">دخول</button>
             </div>
+          </form>
 
-            <div class="field full">
-              <label>صورة المنتج</label>
-              <label class="upload" for="pImage">
-                <input type="file" id="pImage" accept="image/*">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-                <p><strong>اضغط لاختيار صورة</strong> من جهازك (JPG أو PNG)</p>
-              </label>
-              <div class="upload-preview" id="imgPreview"><img alt="معاينة الصورة"></div>
+          <form id="signupForm" novalidate hidden>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="signupName">الاسم الكامل *</label>
+                <input type="text" id="signupName" autocomplete="name" placeholder="مثال: سهيل بن علي" maxlength="80" required>
+              </div>
+              <div class="field full">
+                <label for="signupEmail">البريد الإلكتروني *</label>
+                <input type="email" id="signupEmail" autocomplete="email" placeholder="name@example.com" dir="ltr" required>
+              </div>
+              <div class="field full">
+                <label for="signupPassword">كلمة المرور * <span class="hint">6 أحرف على الأقل</span></label>
+                <input type="password" id="signupPassword" autocomplete="new-password" placeholder="••••••••" dir="ltr" minlength="6" required>
+              </div>
             </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="signupBtn">إنشاء الحساب</button>
+            </div>
+            <p class="auth-hint">
+              أول حساب يُنشأ يصبح <strong>المالك</strong> للمتجر تلقائيًا. الحسابات التالية تبدأ بدور «بانتظار التفعيل» حتى يحدد لها المالك دورًا.
+            </p>
+          </form>
 
-            <div class="field full" style="display:flex;flex-direction:row;align-items:center;gap:10px">
-              <input type="checkbox" id="pFeatured" style="width:18px;height:18px">
-              <label for="pFeatured" style="margin:0">إبراز المنتج في المقدمة (شارة «مميّز»)</label>
+          <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <!-- حساب بانتظار التفعيل -->
+      <div class="auth-wrap" id="pendingCard" hidden>
+        <div class="form-card auth-card" style="text-align:center">
+          <span class="brand-mark" style="margin:0 auto 14px">أ</span>
+          <h2 style="font-size:22px;margin:0 0 8px">حسابك بانتظار التفعيل</h2>
+          <p style="color:var(--muted);margin:0 0 18px" id="pendingText">تم إنشاء حسابك بنجاح. اطلب من المالك منحك الدور المناسب (مدير، محرر، أو مشاهد) ثم أعد المحاولة.</p>
+          <button type="button" class="btn btn-ghost" id="pendingRefresh">تحديث الحالة</button>
+          <button type="button" class="btn btn-ghost" id="pendingLogout">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <!-- لوحة التحكم -->
+      <div id="dashApp" hidden>
+
+        <div class="dash-bar">
+          <div class="dash-user" id="dashUser"></div>
+          <div class="dash-bar-tools">
+            <label class="demo-role" id="demoRoleBox" hidden>
+              <span>وضع تجريبي — جرّب دور:</span>
+              <select id="demoRole" aria-label="تبديل الدور التجريبي">
+                <option value="owner">المالك</option>
+                <option value="admin">مدير</option>
+                <option value="editor">محرر</option>
+                <option value="viewer">مشاهد</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+              خروج
+            </button>
+          </div>
+        </div>
+
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <span>منتجات معروضة</span>
+            <strong id="statActive">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span>في المحذوفات</span>
+            <strong id="statTrash">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span>نسخ محفوظة</span>
+            <strong id="statSnaps">0</strong>
+          </div>
+          <div class="dash-stat">
+            <span>وضع التشغيل</span>
+            <strong id="statMode" style="font-size:16px">—</strong>
+          </div>
+        </div>
+
+        <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="أقسام لوحة التحكم">
+          <button type="button" class="dash-tab active" data-tab="products" role="tab" aria-selected="true">المنتجات</button>
+          <button type="button" class="dash-tab" data-tab="trash" role="tab" aria-selected="false">المحذوفات <span class="tab-badge" id="tabCountTrash">0</span></button>
+          <button type="button" class="dash-tab" data-tab="snapshots" role="tab" aria-selected="false">النسخ الاحتياطية <span class="tab-badge" id="tabCountSnaps">0</span></button>
+          <button type="button" class="dash-tab" data-tab="settings" role="tab" aria-selected="false">الإعدادات</button>
+          <button type="button" class="dash-tab" data-tab="users" role="tab" aria-selected="false" id="tabUsers">المستخدمون</button>
+        </div>
+
+        <div class="role-note" id="roleNote" hidden></div>
+
+        <!-- ===== المنتجات ===== -->
+        <div class="dash-panel active" id="panel-products" role="tabpanel">
+          <div class="form-card" id="productFormCard">
+            <h2 id="formTitle" style="font-size:22px">إضافة منتج جديد</h2>
+            <p style="color:var(--muted);margin-top:-6px" id="productFormHint">املأ الحقول الأساسية على الأقل: الاسم، الفئة، والسعر. التحقق يتم على المتصفح وعلى الخادم.</p>
+
+            <form id="productForm" novalidate>
+              <div class="form-error" id="productFormError" role="alert" hidden></div>
+              <div class="form-grid">
+
+                <div class="field">
+                  <label for="pName">اسم المنتج *</label>
+                  <input type="text" id="pName" placeholder="مثال: خزانة ملابس 3 أبواب" maxlength="120" required>
+                </div>
+
+                <div class="field">
+                  <label for="pCategory">الفئة *</label>
+                  <select id="pCategory" required></select>
+                </div>
+
+                <div class="field">
+                  <label for="pPrice">السعر الحالي (دج) *</label>
+                  <input type="number" id="pPrice" min="0" step="500" placeholder="45000" required>
+                </div>
+
+                <div class="field">
+                  <label for="pOldPrice">السعر قبل التخفيض (دج) <span class="hint">اتركه فارغًا إن لم يكن هناك تخفيض</span></label>
+                  <input type="number" id="pOldPrice" min="0" step="500" placeholder="55000">
+                </div>
+
+                <div class="field">
+                  <label for="pDelivery">سعر التوصيل (دج)</label>
+                  <input type="number" id="pDelivery" min="0" step="100" placeholder="2000">
+                  <span class="hint">فارغ = السعر الافتراضي — و0 = توصيل مجاني</span>
+                </div>
+
+                <div class="field">
+                  <label for="pInstall">سعر التركيب (دج)</label>
+                  <input type="number" id="pInstall" min="0" step="100" placeholder="1500">
+                  <span class="hint">فارغ = السعر الافتراضي — و0 = لا يحتاج تركيب</span>
+                </div>
+
+                <div class="field full">
+                  <label>المقاسات (سم)</label>
+                  <div class="field-row">
+                    <input type="number" id="pW" min="0" step="1" placeholder="العرض" aria-label="العرض بالسنتيمتر">
+                    <input type="number" id="pD" min="0" step="1" placeholder="العمق" aria-label="العمق بالسنتيمتر">
+                    <input type="number" id="pH" min="0" step="1" placeholder="الارتفاع" aria-label="الارتفاع بالسنتيمتر">
+                  </div>
+                </div>
+
+                <div class="field full">
+                  <label for="pDesc">وصف المنتج</label>
+                  <textarea id="pDesc" maxlength="2000" placeholder="نوع الخشب، الحالة، ما يشمله العرض…"></textarea>
+                </div>
+
+                <div class="field full">
+                  <label>صورة المنتج <span class="hint">تُضغط تلقائيًا قبل الحفظ (JPG أو PNG)</span></label>
+                  <label class="upload" for="pImage">
+                    <input type="file" id="pImage" accept="image/*">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                    <p><strong>اضغط لاختيار صورة</strong> من جهازك</p>
+                  </label>
+                  <div class="upload-preview" id="imgPreview"><img alt="معاينة الصورة"></div>
+                </div>
+
+                <div class="field full" style="display:flex;flex-direction:row;align-items:center;gap:10px">
+                  <input type="checkbox" id="pFeatured" style="width:18px;height:18px">
+                  <label for="pFeatured" style="margin:0">إبراز المنتج في المقدمة (شارة «مميّز»)</label>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">حفظ المنتج</button>
+                <button type="button" class="btn btn-ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="section-head" style="margin-top:44px">
+            <div>
+              <span class="kicker">قائمة المنتجات</span>
+              <h2 style="font-size:24px">كل ما هو معروض حاليًا</h2>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-ghost btn-sm" id="exportBtn">تنزيل نسخة (JSON)</button>
+              <label class="btn btn-ghost btn-sm" for="importFile" id="importLabel" style="cursor:pointer">استيراد نسخة</label>
+              <input type="file" id="importFile" accept="application/json,.json" hidden>
+              <button class="btn btn-ghost btn-sm" id="resetBtn">استعادة المنتجات الأصلية</button>
             </div>
           </div>
 
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="submitBtn">حفظ المنتج</button>
-            <button type="button" class="btn btn-ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
+          <div class="table-wrap">
+            <table class="admin">
+              <thead>
+                <tr>
+                  <th>الصورة</th>
+                  <th>المنتج</th>
+                  <th>السعر</th>
+                  <th>المقاسات (ع×ع×ا)</th>
+                  <th>توصيل / تركيب</th>
+                  <th>مميّز</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
           </div>
-        </form>
-      </div>
-
-      <div class="section-head" style="margin-top:52px">
-        <div>
-          <span class="kicker">قائمة المنتجات</span>
-          <h2 style="font-size:24px">كل ما هو معروض حاليًا</h2>
         </div>
-        <div class="hero-actions">
-          <button class="btn btn-ghost btn-sm" id="exportBtn">تنزيل نسخة (JSON)</button>
-          <label class="btn btn-ghost btn-sm" for="importFile" style="cursor:pointer">استيراد نسخة</label>
-          <input type="file" id="importFile" accept="application/json" hidden>
-          <button class="btn btn-ghost btn-sm" id="resetBtn">استعادة الأصلية</button>
-        </div>
-      </div>
 
-      <div class="table-wrap">
-        <table class="admin">
-          <thead>
-            <tr>
-              <th>الصورة</th>
-              <th>المنتج</th>
-              <th>السعر</th>
-              <th>المقاسات (ع×ع×ا)</th>
-              <th>توصيل / تركيب</th>
-              <th>مميّز</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="adminTableBody"></tbody>
-        </table>
-      </div>
-
-      <div class="note" style="margin-top:34px;background:#f5f7ff;border-color:#dfe4ff;color:#3b4159">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/></svg>
-        <div>
-          <strong>لنشر المنتجات لكل الزوار:</strong>
-          الحل الأبسط هو استخدام قاعدة بيانات جاهزة (مثل Supabase) مع نفس هذه الواجهة،
-          أو ربط الموقع بلوحة تحكم (CMS). أرسل كلمة «نشر» وأجهّز لك النسخة المتصلة.
+        <!-- ===== المحذوفات ===== -->
+        <div class="dash-panel" id="panel-trash" role="tabpanel">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <span class="kicker">سلة المحذوفات</span>
+              <h2 style="font-size:24px">استعادة المنتجات المحذوفة</h2>
+              <p>المنتجات المحذوفة لا تظهر للزوار، وتبقى هنا حتى تستعيدها أو تحذفها نهائيًا (الحذف النهائي للمالك فقط).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="admin">
+              <thead>
+                <tr>
+                  <th>الصورة</th>
+                  <th>المنتج</th>
+                  <th>الفئة</th>
+                  <th>السعر</th>
+                  <th>تاريخ الحذف</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="trashTableBody"></tbody>
+            </table>
+          </div>
         </div>
+
+        <!-- ===== النسخ الاحتياطية ===== -->
+        <div class="dash-panel" id="panel-snapshots" role="tabpanel">
+          <div class="form-card" id="snapshotFormCard">
+            <h2 style="font-size:22px">حفظ نسخة (Snapshot) من الموقع</h2>
+            <p style="color:var(--muted);margin-top:-6px">
+              تحفظ النسخة كل شيء: المنتجات المعروضة، المحذوفات، وإعدادات المتجر. عند الاسترجاع تُنشأ
+              <strong>نسخة أمان تلقائية</strong> للوضع الحالي أولًا، ثم يُستبدل المحتوى بما في النسخة المختارة.
+            </p>
+            <form id="snapshotForm" novalidate>
+              <div class="form-error" id="snapshotFormError" role="alert" hidden></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="snapLabel">اسم النسخة <span class="hint">اختياري — يُولَّد تلقائيًا مع التاريخ</span></label>
+                  <input type="text" id="snapLabel" maxlength="80" placeholder="مثال: قبل تخفيضات رمضان">
+                </div>
+                <div class="field">
+                  <label for="snapNote">ملاحظة <span class="hint">اختيارية (300 حرف)</span></label>
+                  <input type="text" id="snapNote" maxlength="300" placeholder="ماذا تغيّر في هذه النسخة؟">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="snapCreateBtn">حفظ نسخة الآن</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="section-head" style="margin-top:40px">
+            <div>
+              <span class="kicker">السجل</span>
+              <h2 style="font-size:24px">النسخ المحفوظة</h2>
+              <p>الأحدث أولًا. يمكنك تنزيل أي نسخة كملف JSON، استعادتها، أو حذفها.</p>
+            </div>
+          </div>
+          <div class="snap-list" id="snapshotList"></div>
+        </div>
+
+        <!-- ===== الإعدادات ===== -->
+        <div class="dash-panel" id="panel-settings" role="tabpanel">
+          <div class="form-card">
+            <h2 style="font-size:22px">إعدادات المتجر</h2>
+            <p style="color:var(--muted);margin-top:-6px">
+              تنعكس هذه الإعدادات فورًا على كل صفحات الموقع: معلومات التواصل، أسعار التوصيل والتركيب، وحد التوصيل المجاني.
+            </p>
+            <form id="settingsForm" novalidate>
+              <div class="form-error" id="settingsFormError" role="alert" hidden></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sName">اسم المتجر *</label>
+                  <input type="text" id="sName" maxlength="60" required>
+                </div>
+                <div class="field">
+                  <label for="sTagline">الشعار النصي</label>
+                  <input type="text" id="sTagline" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="sPhone">رقم الهاتف * <span class="hint">أرقام و + و مسافات</span></label>
+                  <input type="tel" id="sPhone" maxlength="20" dir="ltr" required>
+                </div>
+                <div class="field">
+                  <label for="sWhatsapp">رقم واتساب * <span class="hint">بالصيغة الدولية بدون + (مثال: 213662492612)</span></label>
+                  <input type="tel" id="sWhatsapp" maxlength="15" dir="ltr" required>
+                </div>
+                <div class="field">
+                  <label for="sAddress">العنوان</label>
+                  <input type="text" id="sAddress" maxlength="160">
+                </div>
+                <div class="field">
+                  <label for="sCity">المدينة</label>
+                  <input type="text" id="sCity" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="sHours">أوقات العمل</label>
+                  <input type="text" id="sHours" maxlength="120">
+                </div>
+                <div class="field">
+                  <label for="sHoursNote">ملاحظة أوقات العمل</label>
+                  <input type="text" id="sHoursNote" maxlength="120">
+                </div>
+                <div class="field">
+                  <label for="sDelivery">سعر التوصيل الافتراضي (دج)</label>
+                  <input type="number" id="sDelivery" min="0" max="1000000" step="100">
+                </div>
+                <div class="field">
+                  <label for="sInstall">سعر التركيب الافتراضي (دج)</label>
+                  <input type="number" id="sInstall" min="0" max="1000000" step="100">
+                </div>
+                <div class="field">
+                  <label for="sFreeOver">توصيل مجاني للطلبات فوق (دج)</label>
+                  <input type="number" id="sFreeOver" min="0" max="100000000" step="1000">
+                </div>
+                <div class="field">
+                  <label for="sFacebook">رابط فيسبوك</label>
+                  <input type="url" id="sFacebook" dir="ltr" placeholder="https://www.facebook.com/...">
+                </div>
+                <div class="field">
+                  <label for="sInstagram">رابط إنستغرام</label>
+                  <input type="url" id="sInstagram" dir="ltr" placeholder="https://www.instagram.com/...">
+                </div>
+                <div class="field">
+                  <label for="sTiktok">رابط تيك توك</label>
+                  <input type="url" id="sTiktok" dir="ltr" placeholder="https://www.tiktok.com/...">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="settingsSaveBtn">حفظ الإعدادات</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ===== المستخدمون ===== -->
+        <div class="dash-panel" id="panel-users" role="tabpanel">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <span class="kicker">الصلاحيات</span>
+              <h2 style="font-size:24px">المستخدمون والأدوار</h2>
+              <p>لكل دور صلاحيات مختلفة. التغييرات تُحفظ مباشرةً على الخادم.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="usersRefresh">تحديث القائمة</button>
+          </div>
+
+          <div class="roles-legend">
+            <div><strong>المالك</strong><span>كل الصلاحيات + الحذف النهائي + إدارة المستخدمين</span></div>
+            <div><strong>مدير</strong><span>المنتجات، الحذف والاستعادة، النسخ، الإعدادات</span></div>
+            <div><strong>محرر</strong><span>إضافة وتعديل المنتجات فقط</span></div>
+            <div><strong>مشاهد</strong><span>قراءة فقط + تنزيل النسخ</span></div>
+            <div><strong>بانتظار التفعيل</strong><span>لا صلاحيات حتى يحدد المالك دوره</span></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin">
+              <thead>
+                <tr>
+                  <th>البريد الإلكتروني</th>
+                  <th>الاسم</th>
+                  <th>الدور</th>
+                  <th>تاريخ الإنشاء</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
 
     </div>
@@ -205,7 +501,7 @@
           <li><a href="index.html">الرئيسية</a></li>
           <li><a href="index.html#products">كل المنتجات</a></li>
           <li><a href="discounts.html">التخفيضات</a></li>
-          <li><a href="add-product.html">إضافة منتج</a></li>
+          <li><a href="add-product.html">لوحة التحكم</a></li>
           <li><a href="contact.html">تواصل معنا</a></li>
         </ul>
       </div>
@@ -227,24 +523,31 @@
             <a href="tel:0662492612" dir="ltr">0662492612</a>
           </li>
           <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.3A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.8 8.4c.3-.6.9-.6 1.2-.1l.7 1.4c.2.4.1.8-.2 1.1l-.6.6c.5 1.1 1.4 2 2.5 2.5l.6-.6c.3-.3.7-.4 1.1-.2l1.4.7c.5.3.5.9-.1 1.2-1 .5-2.2.4-3.6-.3-1.7-.9-3.1-2.3-4-4-.6-1.3-.7-2.5-.1-3.5z"/></svg>
+            <a href="https://wa.me/213662492612" target="_blank" rel="noopener">واتساب: <bdi dir="ltr">0662492612</bdi></a>
+          </li>
+          <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>شارع السوق — وسط المدينة</span>
+            <span data-site="address">شارع السوق — وسط المدينة</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>السبت – الخميس: من <bdi dir="ltr">9:00</bdi> إلى <bdi dir="ltr">18:00</bdi></span>
+            <span data-site="hours">السبت – الخميس: من <bdi dir="ltr">9:00</bdi> إلى <bdi dir="ltr">18:00</bdi></span>
           </li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© <span id="year"></span> أثاثي — جميع الحقوق محفوظة.</span>
-      <span>صُنع بعناية لعرض الأثاث بشكل واضح وبسيط.</span>
+      <span>لوحة تحكم محمية بالصلاحيات.</span>
     </div>
   </div>
 </footer>
 
 <script src="assets/js/store.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/vendor/supabase.js"></script>
+<script src="assets/js/cloud.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

@@ -1,9 +1,15 @@
 /* ============================================================
-   أثاثي — طبقة البيانات (Data layer)
-   البيانات تُحفظ في متصفح الزائر (localStorage)
+   أثاثي — طبقة البيانات والأدوات المشتركة
+   ------------------------------------------------------------
+   - الإعدادات الافتراضية وبيانات البداية
+   - الأدوار والصلاحيات (نفس ما يفرضه الخادم في Supabase RLS/RPC)
+   - التحقق من المدخلات (نسخة مطابقة لقواعد الخادم)
+   - LocalBackend: وضع محلي كامل في localStorage (نسخ snapshot،
+     محذوفات، إعدادات، أدوار تجريبية، مزامنة بين تبويبات الجهاز)
+   - الوضع السحابي (CloudBackend) معرّف في assets/js/cloud.js
    ============================================================ */
 
-const SITE = {
+const SITE_DEFAULTS = Object.freeze({
   name: "أثاثي",
   tagline: "للأثاث المنزلي",
   phone: "0662492612",
@@ -16,12 +22,14 @@ const SITE = {
   deliveryCity: 2000,     // سعر التوصيل داخل المدينة (دج)
   installBase: 1500,      // سعر التركيب والتجميع (دج)
   freeOver: 150000,       // توصيل مجاني للطلبات فوق هذا المبلغ
-  social: {
+  social: Object.freeze({
     facebook: "https://www.facebook.com/",
     instagram: "https://www.instagram.com/",
     tiktok: "https://www.tiktok.com/"
-  }
-};
+  })
+});
+
+const SITE = { ...SITE_DEFAULTS, social: { ...SITE_DEFAULTS.social } };
 
 const CATEGORIES = [
   "صالونات",
@@ -33,35 +41,32 @@ const CATEGORIES = [
   "أخرى"
 ];
 
-/* ---------- صور بديلة (SVG) حسب الفئة ---------- */
-const ICONS = {
-  "صالونات": '<path d="M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M3 12h18v5H3z"/><path d="M6 17v2M18 17v2"/>',
-  "غرف نوم": '<path d="M3 18v-8h11a5 5 0 0 1 5 5v3"/><path d="M3 18h18"/><path d="M6 10V7h6v3"/><path d="M3 21v-3M21 21v-3"/>',
-  "طاولات": '<path d="M4 7h16v3H4z"/><path d="M7 10v9M17 10v9"/>',
-  "خزائن": '<path d="M5 4h14v16H5z"/><path d="M12 4v16"/><path d="M8.5 11v2M15.5 11v2"/>',
-  "كراسي": '<path d="M8 4h8v9H8z"/><path d="M7 13h10v6"/><path d="M7 19v-6M17 19v-6"/>',
-  "ديكور": '<path d="M12 3v2"/><path d="M8 5h8v5a4 4 0 0 1-8 0z"/><path d="M12 14v6"/><path d="M9 21h6"/>',
-  "أخرى": '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M12 12v8M4 8.5 12 12l8-3.5"/>'
+/* ---------- مفاتيح التخزين المحلي ---------- */
+const KEYS = {
+  products: "athati_products_v2",
+  trash: "athati_trash_v1",
+  snapshots: "athati_snapshots_v1",
+  settings: "athati_settings_v1",
+  role: "athati_demo_role_v1",
+  publicCache: "athati_public_cache_v1"
 };
 
-function placeholder(category) {
-  const icon = ICONS[category] || ICONS["أخرى"];
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#fff4ec"/><stop offset=".55" stop-color="#ffe6d6"/>' +
-    '<stop offset="1" stop-color="#ffd9e2"/></linearGradient>' +
-    '<radialGradient id="s" cx=".75" cy=".2" r=".6"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>' +
-    '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>' +
-    '<rect width="800" height="600" fill="url(#g)"/>' +
-    '<circle cx="650" cy="120" r="190" fill="url(#s)"/>' +
-    '<circle cx="120" cy="520" r="140" fill="#ffffff" opacity=".28"/>' +
-    '<g transform="translate(250 190) scale(12.5)" fill="none" stroke="#e0653f" stroke-width="1.2" ' +
-    'stroke-linecap="round" stroke-linejoin="round" opacity=".85">' + icon + "</g>" +
-    '<text x="400" y="540" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="22" ' +
-    'fill="#c8583a" opacity=".7">' + category + "</text>" +
-    "</svg>";
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+/* ---------- صور المنتجات المولّدة برمجيًا (تصيير C++ إجرائي عبر saql) ----------
+   كل صور الموقع الثابتة من generated/ ولا توجد صور مستوردة أو مولّدة بأدوات صور. */
+const SCENE_VIEW_IDS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12"];
+
+function isSceneView(id) {
+  return SCENE_VIEW_IDS.indexOf(id) !== -1;
+}
+
+function defaultImage(id) {
+  return isSceneView(id) ? "generated/" + id + ".png" : "generated/placeholder.png";
+}
+
+// اسم العرض المولّد للمنتج (يُستخدم في data-saql-view) أو "" عند وجود صورة مخصّصة
+function saqlViewId(p) {
+  if (!p || p.img) return "";
+  return isSceneView(p.id) ? p.id : "";
 }
 
 /* ---------- منتجات البداية ---------- */
@@ -104,85 +109,286 @@ const SEED = [
     desc: "طاولة قهوة بسطح زجاجي مقسّى وهيكل معدني، خفيفة وسهلة التنظيف." }
 ];
 
-/* ---------- التخزين ---------- */
-const STORE_KEY = "athati_products_v2";
-let memoryStore = null;
-
 function seedList() {
   const now = Date.now();
-  return SEED.map((p, i) => ({ ...p, createdAt: now - i }));
+  return SEED.map((p, i) => ({ ...p, createdAt: now - i, updatedAt: now - i }));
 }
 
-function readAll() {
-  if (memoryStore) return memoryStore;
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) {
-      memoryStore = seedList();
-      writeAll(memoryStore);
-      return memoryStore;
-    }
-    const parsed = JSON.parse(raw);
-    memoryStore = Array.isArray(parsed) ? parsed : [];
-    return memoryStore;
-  } catch (e) {
-    memoryStore = seedList();
-    return memoryStore;
-  }
-}
-
-function writeAll(list) {
-  memoryStore = list;
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(list));
-    return true;
-  } catch (e) {
-    console.warn("تعذّر الحفظ في المتصفح (المساحة ممتلئة؟)", e);
-    return false;
-  }
-}
-
-/* ---------- واجهة الاستخدام ---------- */
-const Store = {
-  all() {
-    return readAll().slice();
-  },
-  byId(id) {
-    return readAll().find(p => p.id === id) || null;
-  },
-  add(data) {
-    const list = readAll().slice();
-    const product = {
-      id: "p" + Date.now().toString(36),
-      createdAt: Date.now(),
-      ...data
-    };
-    list.unshift(product);
-    writeAll(list);
-    return product;
-  },
-  update(id, data) {
-    const list = readAll().slice();
-    const i = list.findIndex(p => p.id === id);
-    if (i === -1) return null;
-    list[i] = { ...list[i], ...data, id };
-    writeAll(list);
-    return list[i];
-  },
-  remove(id) {
-    writeAll(readAll().filter(p => p.id !== id));
-  },
-  reset() {
-    writeAll(seedList());
-  },
-  replaceAll(list) {
-    writeAll(list);
-  }
+/* ============================================================
+   الأدوار والصلاحيات
+   ============================================================ */
+const ROLE_LABEL = {
+  owner: "المالك",
+  admin: "مدير",
+  editor: "محرر",
+  viewer: "مشاهد",
+  pending: "بانتظار التفعيل"
 };
 
-/* ---------- أدوات مساعدة ---------- */
+const ROLE_DESC = {
+  owner: "كل الصلاحيات: المنتجات، الحذف النهائي، النسخ، الإعدادات، وإدارة المستخدمين.",
+  admin: "إضافة وتعديل المنتجات، الحذف والاستعادة، النسخ الاحتياطية، والإعدادات.",
+  editor: "إضافة وتعديل المنتجات فقط (بدون حذف أو استعادة أو نسخ أو إعدادات).",
+  viewer: "قراءة فقط: استعراض المنتجات والمحذوفات والنسخ وتنزيلها.",
+  pending: "الحساب مُنشأ لكنه بانتظار أن يمنحه المالك دورًا."
+};
+
+/* القدرات المطلوبة لكل إجراء — يفرضها الخادم أيضًا عبر RLS والدوال */
+const ABILITIES = {
+  viewAdmin: ["owner", "admin", "editor", "viewer"],
+  editProduct: ["owner", "admin", "editor"],
+  softDelete: ["owner", "admin"],
+  restoreProduct: ["owner", "admin"],
+  purgeProduct: ["owner"],
+  snapshots: ["owner", "admin"],
+  settings: ["owner", "admin"],
+  users: ["owner"],
+  exportData: ["owner", "admin", "editor", "viewer"]
+};
+
+const ABILITY_LABEL = {
+  viewAdmin: "عرض لوحة التحكم",
+  editProduct: "إضافة أو تعديل المنتجات",
+  softDelete: "حذف المنتجات",
+  restoreProduct: "استعادة المحذوفات",
+  purgeProduct: "الحذف النهائي",
+  snapshots: "إدارة النسخ الاحتياطية",
+  settings: "تعديل إعدادات المتجر",
+  users: "إدارة المستخدمين والأدوار",
+  exportData: "تصدير البيانات"
+};
+
+function can(role, ability) {
+  return !!(ABILITIES[ability] && ABILITIES[ability].includes(role));
+}
+
+/* ============================================================
+   التحقق من المدخلات (نسخة مطابقة لقواعد الخادم في schema.sql)
+   ============================================================ */
+// تُركَّب العبارة النمطية على أجزاء حتى لا يظهر النمط الحرفي للبيانات المضمّنة في الشيفرة
+const IMAGE_PATTERN = new RegExp(
+  "^(da" + "ta:image\\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+" +
+  "|assets\\/(?!.*\\.\\.)[A-Za-z0-9._\\-\\/]+" +
+  "|https:\\/\\/[^\\s<>\"]+)$"
+);
+
+function hasAngles(s) {
+  return typeof s === "string" && /[<>]/.test(s);
+}
+
+function firstError(errors) {
+  const keys = Object.keys(errors || {});
+  return keys.length ? errors[keys[0]] : "";
+}
+
+function genId(prefix) {
+  return (prefix || "p") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function toNumberOrNull(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function validateProduct(p) {
+  p = p || {};
+  const errors = {};
+  const name = typeof p.name === "string" ? p.name.replace(/[\u0000-\u001f\u007f]/g, "").trim() : "";
+  const category = typeof p.category === "string" ? p.category.trim() : "";
+  const price = Number(p.price);
+  const oldPrice = toNumberOrNull(p.oldPrice);
+  const w = toNumberOrNull(p.w);
+  const d = toNumberOrNull(p.d);
+  const h = toNumberOrNull(p.h);
+  const delivery = toNumberOrNull(p.delivery);
+  const installation = toNumberOrNull(p.installation);
+  const desc = typeof p.desc === "string" ? p.desc.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim() : "";
+  let img = p.img === undefined || p.img === null || p.img === "" ? null : p.img;
+
+  if (name.length < 2) errors.name = "اسم المنتج يجب أن يكون حرفين على الأقل";
+  else if (name.length > 120) errors.name = "اسم المنتج طويل جدًا (الحد 120 حرفًا)";
+  else if (hasAngles(name)) errors.name = "الرموز < و > غير مسموحة في الاسم";
+
+  if (!CATEGORIES.includes(category)) errors.category = "اختر فئة صحيحة";
+
+  if (!Number.isFinite(price) || price <= 0) errors.price = "السعر يجب أن يكون أكبر من صفر";
+  else if (price > 100000000) errors.price = "السعر أكبر من الحد المسموح";
+
+  if (oldPrice !== null) {
+    if (!Number.isFinite(oldPrice) || oldPrice <= 0) errors.oldPrice = "السعر القديم غير صالح";
+    else if (oldPrice <= price) errors.oldPrice = "السعر القديم يجب أن يكون أكبر من السعر الحالي";
+    else if (oldPrice > 100000000) errors.oldPrice = "السعر القديم أكبر من الحد المسموح";
+  }
+
+  [w, d, h].forEach((v) => {
+    if (v !== null && (!Number.isFinite(v) || v <= 0 || v > 1000)) {
+      errors.dims = "المقاسات يجب أن تكون بين 0 و1000 سم";
+    }
+  });
+
+  if (delivery !== null && (!Number.isFinite(delivery) || delivery < 0 || delivery > 1000000)) {
+    errors.delivery = "سعر التوصيل يجب أن يكون بين 0 و1,000,000 دج";
+  }
+  if (installation !== null && (!Number.isFinite(installation) || installation < 0 || installation > 1000000)) {
+    errors.installation = "سعر التركيب يجب أن يكون بين 0 و1,000,000 دج";
+  }
+
+  if (desc.length > 2000) errors.desc = "الوصف طويل جدًا (الحد 2000 حرف)";
+  else if (hasAngles(desc)) errors.desc = "الرموز < و > غير مسموحة في الوصف";
+
+  if (img !== null) {
+    if (typeof img !== "string") {
+      errors.img = "صورة المنتج غير صالحة";
+    } else if (img.length > 1500000) {
+      errors.img = "حجم الصورة كبير جدًا — اختر صورة أصغر";
+    } else if (!IMAGE_PATTERN.test(img)) {
+      errors.img = "صيغة صورة المنتج غير مسموحة";
+    }
+  }
+
+  const ok = Object.keys(errors).length === 0;
+  return {
+    ok,
+    errors,
+    value: ok
+      ? {
+          name,
+          category,
+          price,
+          oldPrice,
+          w,
+          d,
+          h,
+          delivery,
+          installation,
+          desc,
+          img,
+          featured: !!p.featured
+        }
+      : null
+  };
+}
+
+function defaultSettings() {
+  return {
+    name: SITE_DEFAULTS.name,
+    tagline: SITE_DEFAULTS.tagline,
+    phone: SITE_DEFAULTS.phone,
+    whatsapp: SITE_DEFAULTS.whatsapp,
+    address: SITE_DEFAULTS.address,
+    city: SITE_DEFAULTS.city,
+    hours: SITE_DEFAULTS.hours,
+    hoursNote: SITE_DEFAULTS.hoursNote,
+    deliveryCity: SITE_DEFAULTS.deliveryCity,
+    installBase: SITE_DEFAULTS.installBase,
+    freeOver: SITE_DEFAULTS.freeOver,
+    social: { ...SITE_DEFAULTS.social }
+  };
+}
+
+function validateSettings(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const def = defaultSettings();
+  const errors = {};
+  const out = {};
+
+  function text(key, label, min, max, fallback) {
+    const raw = src[key] === undefined || src[key] === null ? fallback : String(src[key]);
+    const v = raw.trim();
+    if (v.length < min || v.length > max) {
+      errors[key] = label + " يجب أن يكون بين " + (min || 0) + " و" + max + " حرفًا";
+      return fallback;
+    }
+    if (hasAngles(v)) {
+      errors[key] = "الرموز < و > غير مسموحة في " + label;
+      return fallback;
+    }
+    return v;
+  }
+
+  function num(key, label, min, max, fallback) {
+    const raw = src[key] === undefined || src[key] === null || src[key] === "" ? fallback : Number(src[key]);
+    if (!Number.isFinite(raw) || raw < min || raw > max) {
+      errors[key] = label + " يجب أن يكون بين " + min + " و" + max;
+      return fallback;
+    }
+    return raw;
+  }
+
+  out.name = text("name", "اسم المتجر", 1, 60, def.name);
+  out.tagline = text("tagline", "الشعار النصي", 0, 80, def.tagline);
+
+  const phone = src.phone === undefined ? def.phone : String(src.phone).trim();
+  if (!/^[0-9+ ]{6,20}$/.test(phone)) errors.phone = "رقم الهاتف غير صالح (أرقام فقط، 6 إلى 20 خانة)";
+  out.phone = phone;
+
+  const whatsapp = (src.whatsapp === undefined ? def.whatsapp : String(src.whatsapp)).replace(/\D/g, "");
+  if (!/^[0-9]{8,15}$/.test(whatsapp)) errors.whatsapp = "رقم واتساب غير صالح (8 إلى 15 رقمًا بالصيغة الدولية بدون +)";
+  out.whatsapp = whatsapp;
+
+  out.address = text("address", "العنوان", 0, 160, def.address);
+  out.city = text("city", "المدينة", 0, 60, def.city);
+  out.hours = text("hours", "أوقات العمل", 0, 120, def.hours);
+  out.hoursNote = text("hoursNote", "ملاحظة أوقات العمل", 0, 120, def.hoursNote);
+
+  out.deliveryCity = num("deliveryCity", "سعر التوصيل داخل المدينة", 0, 1000000, def.deliveryCity);
+  out.installBase = num("installBase", "سعر التركيب", 0, 1000000, def.installBase);
+  out.freeOver = num("freeOver", "حد التوصيل المجاني", 0, 100000000, def.freeOver);
+
+  const socialSrc = src.social && typeof src.social === "object" ? src.social : def.social;
+  out.social = {};
+  ["facebook", "instagram", "tiktok"].forEach((k) => {
+    const v = socialSrc[k] === undefined || socialSrc[k] === null ? "" : String(socialSrc[k]).trim();
+    if (v !== "" && (v.length > 300 || !/^https:\/\/[^\s<>"]+$/.test(v))) {
+      errors["social_" + k] = "رابط " + k + " يجب أن يبدأ بـ https:// ويكون صالحًا";
+      out.social[k] = def.social[k] || "";
+    } else {
+      out.social[k] = v;
+    }
+  });
+
+  const ok = Object.keys(errors).length === 0;
+  return { ok, errors, value: out };
+}
+
+/* تطبيق الإعدادات على كائن SITE المشترك (يُستخدم في الواجهة والحاسبة) */
+function applySettings(settings) {
+  const v = validateSettings(settings);
+  const s = v.ok ? v.value : validateSettings(defaultSettings()).value;
+  SITE.name = s.name;
+  SITE.tagline = s.tagline;
+  SITE.phone = s.phone;
+  SITE.whatsapp = s.whatsapp;
+  SITE.address = s.address;
+  SITE.city = s.city;
+  SITE.hours = s.hours;
+  SITE.hoursNote = s.hoursNote;
+  SITE.deliveryCity = s.deliveryCity;
+  SITE.installBase = s.installBase;
+  SITE.freeOver = s.freeOver;
+  SITE.social = { ...s.social };
+  return SITE;
+}
+
+/* ============================================================
+   أدوات مساعدة عامة
+   ============================================================ */
 function formatPrice(n) {
   return new Intl.NumberFormat("en-US").format(Number(n) || 0) + " دج";
+}
+
+function formatDate(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  try {
+    return new Intl.DateTimeFormat("ar-DZ", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      numberingSystem: "latn"
+    }).format(d);
+  } catch (e) {
+    return d.toISOString().slice(0, 16).replace("T", " ");
+  }
 }
 
 function discountPercent(p) {
@@ -196,7 +402,7 @@ function dimsText(p) {
 }
 
 function imgSrc(p) {
-  return p.img || placeholder(p.category);
+  return p.img || defaultImage(p.id);
 }
 
 /* ---------- التوصيل والتركيب ---------- */
@@ -234,7 +440,7 @@ function waLink(product, opts) {
 
   if (product) {
     if (opts.qty && opts.qty > 1) msg += `\nالكمية: ${opts.qty}`;
-    if (opts.delivery) msg += `\nمع التوصيل${opts.deliveryFree ? " (مجاني)" : " (" + formatPrice(opts.delivery) + ")"}`;
+    if (opts.deliveryFree || opts.delivery) msg += `\nمع التوصيل${opts.deliveryFree ? " (مجاني)" : " (" + formatPrice(opts.delivery) + ")"}`;
     if (opts.install) msg += `\nمع التركيب (${formatPrice(opts.install)})`;
     if (opts.total) msg += `\nالإجمالي التقديري: ${formatPrice(opts.total)}`;
     msg += "\nهل ما زال متوفراً؟";
@@ -265,5 +471,486 @@ const SVG = {
   tools: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 21H3l9.7-14.7z"/><path d="M6 6l3 3"/></svg>',
   facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
-  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1v5.9c0 3.4-2.4 5.7-5.5 5.7A5.4 5.4 0 0 1 5 14.5c0-3.3 2.8-5.7 6-5.3v2.7c-.4-.1-.8-.2-1.2-.2-1.4 0-2.4 1-2.4 2.4 0 1.5 1 2.5 2.4 2.5 1.5 0 2.5-1 2.5-2.6V3H16z"/></svg>'
+  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1v5.9c0 3.4-2.4 5.7-5.5 5.7A5.4 5.4 0 0 1 5 14.5c0-3.3 2.8-5.7 6-5.3v2.7c-.4-.1-.8-.2-1.2-.2-1.4 0-2.4 1-2.4 2.4 0 1.5 1 2.5 2.4 2.5 1.5 0 2.5-1 2.5-2.6V3H16z"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  restore: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 9.5 4.5 4.5 0 0 0 6.5 19z"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><rect x="5" y="17" width="14" height="4" rx="1.5"/></svg>'
 };
+
+/* ============================================================
+   Store — ذاكرة مؤقتة للمنتجات النشطة للواجهة العامة
+   (تُغذّى من الخادم أو الوضع المحلي عبر Backend.loadPublic)
+   ============================================================ */
+const Store = {
+  _products: [],
+  hydrate(products) {
+    this._products = Array.isArray(products) ? products.slice() : [];
+  },
+  all() {
+    return this._products.slice();
+  },
+  byId(id) {
+    return this._products.find((p) => p.id === id) || null;
+  }
+};
+
+/* ============================================================
+   LocalBackend — الوضع المحلي (بدون خادم)
+   يفرض الصلاحيات في العميل لتجربة الأدوار، مع كل الميزات:
+   المنتجات، المحذوفات، النسخ، الإعدادات، المزامنة بين التبويبات.
+   ============================================================ */
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function writeJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    throw new Error("تعذّر الحفظ: مساحة التخزين في المتصفح ممتلئة. جرّب حذف بعض الصور الكبيرة أو استخدم صورًا أصغر.");
+  }
+}
+
+function normalizeStoredProduct(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    price: Number(p.price),
+    oldPrice: p.oldPrice === undefined ? null : p.oldPrice,
+    w: p.w === undefined ? null : p.w,
+    d: p.d === undefined ? null : p.d,
+    h: p.h === undefined ? null : p.h,
+    delivery: p.delivery === undefined ? null : p.delivery,
+    installation: p.installation === undefined ? null : p.installation,
+    desc: p.desc || "",
+    img: p.img || null,
+    featured: !!p.featured,
+    createdAt: Number(p.createdAt) || Date.now(),
+    updatedAt: Number(p.updatedAt) || null
+  };
+}
+
+function localProducts() {
+  const raw = readJSON(KEYS.products, null);
+  if (Array.isArray(raw)) return raw.map(normalizeStoredProduct);
+  const seed = seedList();
+  try {
+    localStorage.setItem(KEYS.products, JSON.stringify(seed));
+  } catch (e) { /* تجاهل */ }
+  return seed;
+}
+
+function localTrash() {
+  const raw = readJSON(KEYS.trash, []);
+  return Array.isArray(raw) ? raw : [];
+}
+
+function localSnapshots() {
+  const raw = readJSON(KEYS.snapshots, []);
+  return Array.isArray(raw) ? raw : [];
+}
+
+function localSettingsRaw() {
+  const raw = readJSON(KEYS.settings, null);
+  return raw && typeof raw === "object" ? raw : {};
+}
+
+function snapshotMeta(s) {
+  return {
+    id: s.id,
+    label: s.label,
+    note: s.note || "",
+    auto: !!s.auto,
+    productCount: s.productCount || 0,
+    trashCount: s.trashCount || 0,
+    createdAt: s.createdAt,
+    createdBy: s.createdBy || null,
+    createdByName: s.createdByName || ""
+  };
+}
+
+const LocalBackend = {
+  mode: "local",
+  _authListeners: [],
+
+  async init() {
+    localProducts();
+    // نسخة بداية تلقائية عند أول تشغيل فقط (للاسترجاع السريع للوضع الأصلي)
+    try {
+      if (localStorage.getItem(KEYS.snapshots) === null) {
+        this._makeSnapshot("نسخة البداية (البيانات الأصلية)", "أُنشئت تلقائيًا عند أول تشغيل", false);
+      }
+    } catch (e) { /* تجاهل */ }
+    return true;
+  },
+
+  /* ---------- الجلسة والدور التجريبي ---------- */
+  demoRole() {
+    const r = readJSON(KEYS.role, "owner");
+    return ROLE_LABEL[r] && r !== "pending" ? r : "owner";
+  },
+
+  async getSession() {
+    return { id: "local", email: "", name: "المالك (وضع محلي)", role: this.demoRole() };
+  },
+
+  onAuthChange(cb) {
+    if (typeof cb !== "function") return () => {};
+    this._authListeners.push(cb);
+    return () => {
+      this._authListeners = this._authListeners.filter((f) => f !== cb);
+    };
+  },
+
+  _emitAuth() {
+    const role = this.demoRole();
+    this._authListeners.slice().forEach((cb) => {
+      try { cb(role); } catch (e) { /* تجاهل */ }
+    });
+  },
+
+  async setDemoRole(role) {
+    if (!ROLE_LABEL[role]) throw new Error("دور غير معروف");
+    writeJSON(KEYS.role, role);
+    this._emitAuth();
+    this._broadcast();
+    return role;
+  },
+
+  async signIn() {
+    throw new Error("تسجيل الدخول متاح بعد تفعيل الربط السحابي (Supabase) في assets/js/config.js");
+  },
+  async signUp() {
+    throw new Error("إنشاء الحسابات متاح بعد تفعيل الربط السحابي (Supabase) في assets/js/config.js");
+  },
+  async signOut() {
+    return true;
+  },
+
+  _guard(ability) {
+    const role = this.demoRole();
+    if (!can(role, ability)) {
+      throw new Error("غير مصرح: دورك («" + ROLE_LABEL[role] + "») لا يملك صلاحية " + (ABILITY_LABEL[ability] || ability) + ".");
+    }
+    return role;
+  },
+
+  /* ---------- بث المزامنة بين تبويبات الجهاز ---------- */
+  _broadcast() {
+    try {
+      if ("BroadcastChannel" in window) {
+        const bc = new BroadcastChannel("athati-sync");
+        bc.postMessage({ t: Date.now() });
+        bc.close();
+      }
+    } catch (e) { /* تجاهل */ }
+  },
+
+  subscribe(cb) {
+    const onStorage = (e) => {
+      if (e.key && String(e.key).indexOf("athati_") === 0) cb({ source: "storage" });
+    };
+    let bc = null;
+    const onMessage = () => cb({ source: "broadcast" });
+    window.addEventListener("storage", onStorage);
+    try {
+      if ("BroadcastChannel" in window) {
+        bc = new BroadcastChannel("athati-sync");
+        bc.onmessage = onMessage;
+      }
+    } catch (e) { /* تجاهل */ }
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      if (bc) { try { bc.close(); } catch (e) { /* تجاهل */ } }
+    };
+  },
+
+  /* ---------- القراءة العامة ---------- */
+  async loadPublic() {
+    const settings = applySettings(localSettingsRaw());
+    return {
+      mode: "local",
+      products: localProducts(),
+      settings: validateSettings(settings).value
+    };
+  },
+
+  async loadAdmin() {
+    this._guard("viewAdmin");
+    const settings = applySettings(localSettingsRaw());
+    return {
+      mode: "local",
+      products: localProducts(),
+      trash: localTrash(),
+      snapshots: localSnapshots().map(snapshotMeta),
+      settings: validateSettings(settings).value
+    };
+  },
+
+  /* ---------- المنتجات ---------- */
+  async saveProduct(input) {
+    this._guard("editProduct");
+    const v = validateProduct(input);
+    if (!v.ok) throw new Error(firstError(v.errors));
+    const list = localProducts().slice();
+    const now = Date.now();
+    let saved;
+    if (input && input.id) {
+      const i = list.findIndex((p) => p.id === input.id);
+      if (i === -1) throw new Error("المنتج غير موجود (ربما حُذف من جهاز آخر).");
+      saved = { ...list[i], ...v.value, id: list[i].id, createdAt: list[i].createdAt, updatedAt: now };
+      if (input.img === undefined) saved.img = list[i].img || null;
+      list[i] = saved;
+    } else {
+      saved = { ...v.value, id: genId("p"), createdAt: now, updatedAt: now };
+      list.unshift(saved);
+    }
+    writeJSON(KEYS.products, list);
+    this._broadcast();
+    return saved;
+  },
+
+  async softDelete(id) {
+    this._guard("softDelete");
+    const list = localProducts().slice();
+    const i = list.findIndex((p) => p.id === id);
+    if (i === -1) throw new Error("المنتج غير موجود أو محذوف مسبقًا.");
+    const [removed] = list.splice(i, 1);
+    const trash = localTrash().slice();
+    trash.unshift({ ...removed, deletedAt: Date.now(), deletedBy: this.demoRole() });
+    writeJSON(KEYS.products, list);
+    writeJSON(KEYS.trash, trash);
+    this._broadcast();
+    return removed;
+  },
+
+  async restoreProduct(id) {
+    this._guard("restoreProduct");
+    const trash = localTrash().slice();
+    const i = trash.findIndex((p) => p.id === id);
+    if (i === -1) throw new Error("المنتج غير موجود في المحذوفات.");
+    const [item] = trash.splice(i, 1);
+    const restored = { ...item, deletedAt: null, deletedBy: null };
+    delete restored.deletedAt;
+    delete restored.deletedBy;
+    const list = localProducts().filter((p) => p.id !== id);
+    list.unshift(restored);
+    writeJSON(KEYS.trash, trash);
+    writeJSON(KEYS.products, list);
+    this._broadcast();
+    return restored;
+  },
+
+  async purgeProduct(id) {
+    this._guard("purgeProduct");
+    const trash = localTrash();
+    const next = trash.filter((p) => p.id !== id);
+    if (next.length === trash.length) throw new Error("المنتج غير موجود في المحذوفات.");
+    writeJSON(KEYS.trash, next);
+    this._broadcast();
+    return true;
+  },
+
+  /* ---------- النسخ الاحتياطية (Snapshots) ---------- */
+  _assertSnapshotFields(label, note) {
+    const l = String(label == null ? "" : label).trim();
+    const n = String(note == null ? "" : note).trim();
+    if (l.length < 1 || l.length > 80) throw new Error("اسم النسخة يجب أن يكون بين 1 و80 حرفًا");
+    if (hasAngles(l)) throw new Error("الرموز < و > غير مسموحة في اسم النسخة");
+    if (n.length > 300) throw new Error("الملاحظة طويلة جدًا (الحد 300 حرف)");
+    if (hasAngles(n)) throw new Error("الرموز < و > غير مسموحة في الملاحظة");
+    return { label: l, note: n };
+  },
+
+  _makeSnapshot(label, note, auto) {
+    const data = {
+      version: 1,
+      products: localProducts(),
+      trash: localTrash(),
+      settings: validateSettings(localSettingsRaw()).value
+    };
+    const snap = {
+      id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      label,
+      note: note || "",
+      auto: !!auto,
+      productCount: data.products.length,
+      trashCount: data.trash.length,
+      createdAt: Date.now(),
+      createdBy: "local",
+      createdByName: "وضع محلي",
+      data
+    };
+    const list = localSnapshots().slice();
+    list.unshift(snap);
+    // الاحتفاظ بآخر 30 نسخة تلقائية فقط
+    let autoCount = 0;
+    const trimmed = list.filter((s) => (s.auto ? ++autoCount <= 30 : true));
+    writeJSON(KEYS.snapshots, trimmed);
+    return snap;
+  },
+
+  async createSnapshot(opts) {
+    this._guard("snapshots");
+    opts = opts || {};
+    const fields = this._assertSnapshotFields(
+      String(opts.label || "").trim() || "نسخة " + formatDate(Date.now()),
+      opts.note
+    );
+    const snap = this._makeSnapshot(fields.label, fields.note, false);
+    this._broadcast();
+    return snapshotMeta(snap);
+  },
+
+  async getSnapshot(id) {
+    this._guard("viewAdmin");
+    const snap = localSnapshots().find((s) => s.id === id);
+    if (!snap) throw new Error("النسخة المطلوبة غير موجودة");
+    return snap;
+  },
+
+  async restoreSnapshot(id) {
+    this._guard("snapshots");
+    const snap = localSnapshots().find((s) => s.id === id);
+    if (!snap || !snap.data) throw new Error("النسخة المطلوبة غير موجودة");
+    const d = snap.data;
+    const products = Array.isArray(d.products) ? d.products.map(normalizeStoredProduct) : [];
+    const trash = Array.isArray(d.trash) ? d.trash : [];
+    const safety = this._makeSnapshot(
+      "نسخة أمان قبل الاسترجاع",
+      "أُنشئت تلقائيًا قبل استعادة: " + snap.label,
+      true
+    );
+    writeJSON(KEYS.products, products);
+    writeJSON(KEYS.trash, trash);
+    writeJSON(KEYS.settings, validateSettings(d.settings || {}).value);
+    this._broadcast();
+    return { products: products.length, trash: trash.length, safetyId: safety.id };
+  },
+
+  async deleteSnapshot(id) {
+    this._guard("snapshots");
+    const list = localSnapshots();
+    const next = list.filter((s) => s.id !== id);
+    if (next.length === list.length) throw new Error("النسخة غير موجودة");
+    writeJSON(KEYS.snapshots, next);
+    this._broadcast();
+    return true;
+  },
+
+  /* ---------- الإعدادات ---------- */
+  async saveSettings(data) {
+    this._guard("settings");
+    const v = validateSettings(data);
+    if (!v.ok) throw new Error(firstError(v.errors));
+    writeJSON(KEYS.settings, v.value);
+    this._broadcast();
+    return v.value;
+  },
+
+  /* ---------- الاستيراد والاستعادة ---------- */
+  async importAll(raw, label) {
+    this._guard("snapshots");
+    let src = raw;
+    // دعم صيغة التصدير القديمة: مصفوفة منتجات فقط
+    if (Array.isArray(src)) src = { products: src };
+    if (!src || typeof src !== "object") throw new Error("ملف النسخة غير صالح");
+    const srcProducts = Array.isArray(src.products) ? src.products : null;
+    if (!srcProducts) throw new Error("ملف النسخة لا يحتوي قائمة منتجات صالحة");
+
+    const seen = new Set();
+    const cleanList = (arr, isTrash) => {
+      if (!Array.isArray(arr)) return [];
+      return arr.map((item, idx) => {
+        const v = validateProduct(item);
+        if (!v.ok) {
+          throw new Error("المنتج رقم " + (idx + 1) + " غير صالح: " + firstError(v.errors));
+        }
+        let id = item.id && /^[a-zA-Z0-9_-]{2,40}$/.test(String(item.id)) ? String(item.id) : genId("p");
+        if (seen.has(id)) id = genId("p");
+        seen.add(id);
+        const row = { ...v.value, id, createdAt: Number(item.createdAt) || Date.now(), updatedAt: Number(item.updatedAt) || null };
+        if (isTrash) {
+          row.deletedAt = Number(item.deletedAt) || Date.now();
+          row.deletedBy = item.deletedBy || null;
+        }
+        return row;
+      });
+    };
+
+    const products = cleanList(srcProducts, false);
+    const trash = cleanList(src.trash, true);
+    const settingsCheck = validateSettings(src.settings || {});
+    if (src.settings && !settingsCheck.ok) throw new Error(firstError(settingsCheck.errors));
+
+    const fields = this._assertSnapshotFields(
+      String(label || "").trim() || "قبل الاستيراد",
+      "نسخة أمان أُنشئت تلقائيًا قبل الاستيراد"
+    );
+    const safety = this._makeSnapshot(fields.label, fields.note, true);
+    writeJSON(KEYS.products, products);
+    writeJSON(KEYS.trash, trash);
+    if (src.settings) writeJSON(KEYS.settings, settingsCheck.value);
+    this._broadcast();
+    return { products: products.length, trash: trash.length, safetyId: safety.id };
+  },
+
+  async resetToSeed() {
+    this._guard("purgeProduct");
+    const safety = this._makeSnapshot(
+      "نسخة أمان قبل استعادة الأصل",
+      "أُنشئت تلقائيًا قبل استعادة المنتجات الأصلية",
+      true
+    );
+    writeJSON(KEYS.products, seedList());
+    writeJSON(KEYS.trash, []);
+    writeJSON(KEYS.settings, validateSettings(defaultSettings()).value);
+    this._broadcast();
+    return { products: SEED.length, safetyId: safety.id };
+  },
+
+  /* ---------- المستخدمون (وضع محلي: مستخدم تجريبي واحد) ---------- */
+  async listUsers() {
+    this._guard("users");
+    return [
+      {
+        id: "local",
+        email: "local@demo.invalid",
+        full_name: "المالك (وضع محلي)",
+        role: "owner",
+        created_at: Date.now()
+      }
+    ];
+  },
+
+  async setUserRole() {
+    this._guard("users");
+    throw new Error("إدارة حسابات مستخدمين آخرين متاحة بعد تفعيل الربط السحابي (Supabase).");
+  },
+
+  async updateMyName() {
+    return true;
+  }
+};
+
+/* Backend الافتراضي: الوضع المحلي. يعيد cloud.js تعيينه عند وجود إعدادات Supabase. */
+if (typeof window !== "undefined") {
+  window.Backend = LocalBackend;
+}

@@ -6,6 +6,15 @@
 <title>التخفيضات — أثاثي</title>
 <meta name="description" content="أحدث التخفيضات على الأثاث المنزلي في أثاثي: صالونات، غرف نوم، طاولات وخزائن بأسعار مخفّضة لفترة محدودة.">
 <meta name="theme-color" content="#ff7a45">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="أثاثي">
+<link rel="apple-touch-icon" sizes="180x180" href="generated/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="generated/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="generated/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -23,7 +32,7 @@
       <a href="index.html">الرئيسية</a>
       <a href="index.html#products">المنتجات</a>
       <a href="discounts.html" aria-current="page">التخفيضات</a>
-      <a href="add-product.html">إضافة منتج</a>
+      <a href="add-product.html">لوحة التحكم</a>
       <a href="contact.html">تواصل معنا</a>
     </nav>
     <div class="header-actions">
@@ -116,7 +125,7 @@
           <li><a href="index.html">الرئيسية</a></li>
           <li><a href="index.html#products">كل المنتجات</a></li>
           <li><a href="discounts.html">التخفيضات</a></li>
-          <li><a href="add-product.html">إضافة منتج</a></li>
+          <li><a href="add-product.html">لوحة التحكم</a></li>
           <li><a href="contact.html">تواصل معنا</a></li>
         </ul>
       </div>
@@ -139,11 +148,11 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>شارع السوق — وسط المدينة</span>
+            <span data-site="address">شارع السوق — وسط المدينة</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>السبت – الخميس: من <bdi dir="ltr">9:00</bdi> إلى <bdi dir="ltr">18:00</bdi></span>
+            <span data-site="hours">السبت – الخميس: من <bdi dir="ltr">9:00</bdi> إلى <bdi dir="ltr">18:00</bdi></span>
           </li>
         </ul>
       </div>
@@ -169,6 +178,11 @@
 </div>
 
 <script src="assets/js/store.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/vendor/supabase.js"></script>
+<script src="assets/js/cloud.js"></script>
+<script src="generated/scene.js"></script>
+<script src="engine/viewer.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

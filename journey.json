@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "catalog",
+    "wait": "#productGrid .card[data-id=\"p1\"]",
+    "items": ["p1", "p2", "p12"]
+  },
+  {
+    "stage": "detail",
+    "click": ".card[data-id=\"p1\"] .card-title",
+    "wait": "#modalScene",
+    "items": ["p1"]
+  },
+  {
+    "stage": "cart",
+    "click": "#productModal [data-q=\"1\"]",
+    "wait": "#calcTotal",
+    "items": ["p1"]
+  },
+  {
+    "stage": "close",
+    "click": "#productModal .modal-close"
+  },
+  {
+    "stage": "filter",
+    "click": ".chip-btn[data-cat=\"صالونات\"]",
+    "items": ["p1"]
+  },
+  {
+    "stage": "zoom",
+    "click": ".card[data-id=\"p1\"] .card-title",
+    "wait": "#modalReset",
+    "items": ["p1"]
+  }
+]
