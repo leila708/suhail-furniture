@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.leila708.twa",
+        "sha256_cert_fingerprints": ["EF:D1:E3:15:BA:1F:BD:A7:04:24:49:84:70:EE:CC:8A:F5:DC:13:9E:3F:1F:7E:74:51:45:F1:A5:3A:3D:45:0A"]
+      }
+    }]
