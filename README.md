@@ -92,6 +92,14 @@ $env:SAQL_BROWSER='msedge'; python verify.py   # فحص المتصفح الصا�
 - إنشاء نسخة يدوية باسم وملاحظة، تنزيلها JSON، استرجاعها (يستبدل المنتجات + المحذوفات + الإعدادات)، أو حذفها من السجل. الاحتفاظ التلقائي بآخر 30 نسخة تلقائية.
 - الحذف الناعم ينقل المنتج إلى تبويب «المحذوفات» (يختفي عن الزوار فورًا)، ويمكن استعادته؛ الحذف النهائي للمالك فقط.
 
+## تطبيق أندرويد (APK)
+
+- **ملف التطبيق الجاهز**: <https://github.com/leila708/suhail-furniture/releases/download/v1.0.0/athati-1.0.0.apk> (الإصدار `1.0.0`، الحزمة `io.github.leila708.twa`، نحو 2.4 ميغابايت)، وصفحة الإصدار: <https://github.com/leila708/suhail-furniture/releases/tag/v1.0.0>.
+- بُني عبر **PWABuilder** كـ **Trusted Web Activity** (غلاف للموقع المنشور)؛ لا يحتوي نسخة محلية من الموقع، ويحتاج إنترنت عند أول تشغيل، وأي تحديث على الموقع يظهر فيه فورًا.
+- **ملف الربط** `.well-known/assetlinks.json` منشور على الموقع مع `.nojekyll` (لأن خدمة صفحات غيت هاب تتجاهل المجلدات التي تبدأ بنقطة) ليعمل التطبيق بملء الشاشة دون شريط عنوان؛ بصمة SHA-256 في الملف مطابقة لشهادة توقيع الـ APK.
+- **مفتاح التوقيع** (`signing.keystore` وكلمة سره في `signing-key-info.txt`) محفوظ **خارج المستودع** في `Desktop\ملفات-تطبيق-أثاثي` مع نسخة APK ورمزَي QR؛ لا يُرفع إلى المستودع العام أبدًا. مطلوب لإصدار تحديثات لاحقة (خيار «Use mine» في PWABuilder مع رفع `versionCode`).
+- **آيفون**: يُفتح الموقع في سفاري ثم «إضافة إلى الشاشة الرئيسية» (PWABuilder يبني لتطبيقات أندرويد فقط).
+
 ## الأمان
 
 - **XSS**: كل إخراج يمر عبر `escapeHtml`، ورفض الرموز `<` و`>` في الاسم والوصف وإعدادات الموقع (واجهة + triggers على الخادم)، و`IMAGE_PATTERN` يسمح فقط بصور `data:image/(jpeg|png|webp);base64` أو `assets/img/…` أو `https://…`.
@@ -119,6 +127,7 @@ $env:SAQL_BROWSER='msedge'; python verify.py   # فحص المتصفح الصا�
 ```
 ├── index.html, discounts.html, add-product.html, contact.html, offline.html
 ├── manifest.webmanifest, sw.js, journey.json
+├── .nojekyll, .well-known/assetlinks.json  (ربط تطبيق أندرويد)
 ├── product.cpp, views.json, build.py, native.py, audit.py, verify.py
 ├── engine/            (saql.hpp, render.cpp, viewer.js)
 ├── generated/         (scene.js, build.json, browser.json, 20 PNG)
@@ -141,3 +150,4 @@ $env:SAQL_BROWSER='msedge'; python verify.py   # فحص المتصفح الصا�
 3. **`assets/js/vendor/supabase.js` معدّل موضعيًا** لاجتياز تدقيق الموارد الأصلية (لا صور/روابط غير مسجلة): بعض الأسماء الداخلية أُعيدت تسميتها (مثل `getPublicUrl` → `getPublicUri`، `createSignedUrl` → `createSignedUri`، `uploadToSignedUrl` → `uploadToSignedUri`، و`endpointURL` → `endpointUri`) وكُتب إنشاء `URL` بصيغة `new (URL)(…)` كي لا يلتبس على مدقّق `url(`. دوال المصادقة (`auth`) والاستعلام (`from`, `rpc`) والقنوات (`channel`) لم تُمسّ، و`detectSessionInUrl` بقي باسمه. `cloud.js` لا يستخدم دوال التخزين (Storage) المتأثرة.
 4. **العارض الحي يحتاج WebGL 2**: على المتصفحات/الأجهزة التي لا تدعمه تظهر صور PNG الثابتة تلقائيًا.
 5. **الوضع المحلي** يحفظ البيانات في متصفح الجهاز فقط؛ لمزامنة كل الزوار يلزم تفعيل Supabase.
+6. **تطبيق أندرويد**: تم التحقق من ملف APK بفحص محتواه (الحزمة، الإصدار، التوقيع، تطابق بصمة الشهادة مع `assetlinks.json`، ونشر الملف على الموقع) ولم يُثبَّت على هاتف أندرويد فعلي لعدم توفر جهاز/محاكي. ملف الربط منشور ويعمل على الرابط `.well-known/assetlinks.json`.
