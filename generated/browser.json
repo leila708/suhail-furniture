@@ -15,8 +15,8 @@
         "filter",
         "zoom"
       ],
-      "draws": 364,
-      "hero": true
+      "draws": 59,
+      "hero": "photo"
     },
     {
       "viewport": [
@@ -31,8 +31,8 @@
         "filter",
         "zoom"
       ],
-      "draws": 364,
-      "hero": true
+      "draws": 59,
+      "hero": "photo"
     }
   ]
 }

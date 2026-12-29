@@ -96,6 +96,57 @@
       if (name) name.textContent = SITE.name;
       if (tag) tag.textContent = SITE.tagline;
     });
+
+    applyUiSettings();
+  }
+
+  /* ============================================================
+     تحكّم المالك في تفاصيل التطبيق
+     ------------------------------------------------------------
+     - إخفاء/إظهار أزرار وأقسام (data-ui) حسب settings.ui.toggles
+     - إضافة أزرار جديدة يحدّدها المالك (settings.ui.buttons)
+     ============================================================ */
+  const UI_LABELS = {
+    heroCta: ["أزرار الواجهة الرئيسية", "تصفح المنتجات + واتساب"],
+    trustChips: ["شارات الثقة", "أسعار معلنة · مقاسات دقيقة · توصيل وتركيب"],
+    heroStats: ["شريط أرقام الواجهة", "عدد القطع والتخفيضات وسعر التوصيل"],
+    headerPhone: ["زر الهاتف في الترويسة", "0662492612"],
+    floatWa: ["زر واتساب العائم", "الزر الدائري أسفل الشاشة"],
+    navDiscounts: ["رابط التخفيضات", "في القائمة العلوية"],
+    navAdmin: ["رابط لوحة التحكم", "في القائمة العلوية"],
+    addProductCta: ["زر «+ إضافة منتج جديد»", "أعلى قسم المنتجات"],
+    productToolbar: ["شريط البحث والتصنيف", "البحث + الفئات + الترتيب"],
+    cardActions: ["أزرار البطاقة", "اتصال و واتساب داخل كل منتج"],
+    deliverySection: ["قسم التوصيل والتركيب", "أسعار التوصيل والتركيب"],
+    ctaBand: ["شريط الدعوة الأخير", "«لديك قطعة أثاث قديمة؟»"],
+    footerSocial: ["روابط التواصل الاجتماعي", "فيسبوك · إنستغرام · تيك توك"]
+  };
+
+  function applyUiSettings() {
+    const ui = (SITE.ui && typeof SITE.ui === "object") ? SITE.ui : defaultUiSettings();
+    const toggles = ui.toggles || {};
+
+    $$("[data-ui]").forEach((el) => {
+      const key = el.getAttribute("data-ui");
+      if (!Object.prototype.hasOwnProperty.call(UI_LABELS, key)) return;
+      el.hidden = toggles[key] === false;
+    });
+
+    // أزرار البطاقات تُبنى ديناميكيًا فتُخفى بفئة على الجذر
+    document.body.classList.toggle("hide-card-actions", toggles.cardActions === false);
+
+    // الأزرار الجديدة التي يضيفها المالك
+    const host = $("#customActions");
+    if (host) {
+      const list = Array.isArray(ui.buttons) ? ui.buttons : [];
+      host.innerHTML = list
+        .map((b) => {
+          const external = /^https?:/i.test(b.href);
+          return `<a class="btn btn-ghost btn-lg" href="${escapeHtml(b.href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(b.label)}</a>`;
+        })
+        .join("");
+      host.hidden = list.length === 0;
+    }
   }
 
   function setupPwa() {
@@ -1024,6 +1075,7 @@
     $$(".dash-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
     if (name === "users") loadUsers();
     if (name === "settings") fillSettingsForm(true);
+    if (name === "ui") renderUiPanel();
   }
 
   /* ---------- تحديث الواجهة حسب الدور ---------- */
@@ -1089,6 +1141,13 @@
     $$("#settingsForm input").forEach((inp) => { inp.disabled = !settingsEditable; });
     const saveBtn = $("#settingsSaveBtn");
     if (saveBtn) saveBtn.hidden = !settingsEditable;
+
+    // واجهة التطبيق (تحكم المالك)
+    $$("#panel-ui input").forEach((inp) => { inp.disabled = !settingsEditable; });
+    const uiSaveBtn = $("#uiSaveBtn");
+    if (uiSaveBtn) uiSaveBtn.hidden = !settingsEditable;
+    const uiAddBtn = $("#btnAddRow");
+    if (uiAddBtn) uiAddBtn.disabled = !settingsEditable;
 
     if (admin.tab === "users" && tabUsers && tabUsers.hidden) activateTab("products");
   }
@@ -1311,6 +1370,126 @@
     val("#sTiktok", s.social && s.social.tiktok);
     admin.settingsDirty = false;
     showFormError("#settingsFormError", "");
+  }
+
+  /* ---------- تحكّم المالك في تفاصيل التطبيق (إظهار/إخفاء + أزرار) ---------- */
+  function uiSettingsNow() {
+    const s = admin.data.settings;
+    return s && s.ui && typeof s.ui === "object" ? validateUiSettings(s.ui) : defaultUiSettings();
+  }
+
+  function collectUiButtons() {
+    const editor = $("#btnEditor");
+    if (!editor) return [];
+    return $$(".btn-row", editor).map((row) => ({
+      label: ($('[data-field="label"]', row) || {}).value || "",
+      href: ($('[data-field="href"]', row) || {}).value || ""
+    }));
+  }
+
+  function renderBtnEditor(buttons) {
+    const editor = $("#btnEditor");
+    if (!editor) return;
+    editor.innerHTML = buttons.length
+      ? buttons
+          .map(
+            (b, i) => `<div class="btn-row" data-index="${i}">
+        <input type="text" maxlength="40" placeholder="نص الزر (مثال: عروض الأسبوع)" value="${escapeHtml(b.label)}" data-field="label" aria-label="نص الزر">
+        <input type="text" maxlength="300" dir="ltr" placeholder="https://example.com/…" value="${escapeHtml(b.href)}" data-field="href" aria-label="رابط الزر">
+        <button type="button" class="btn-del" data-del-btn="${i}" aria-label="حذف هذا الزر">✕</button>
+      </div>`
+          )
+          .join("")
+      : `<p class="ui-empty">لا توجد أزرار مخصّصة بعد — اضغط «+ إضافة زر» ليظهر زر جديد للزوار بجانب أزرار الواجهة.</p>`;
+    const add = $("#btnAddRow");
+    if (add) add.disabled = buttons.length >= UI_MAX_BUTTONS;
+  }
+
+  function renderUiPanel() {
+    const list = $("#uiToggleList");
+    if (!list) return;
+    const ui = uiSettingsNow();
+    const toggles = ui.toggles || {};
+
+    list.innerHTML = UI_KEYS.map((key) => {
+      const meta = UI_LABELS[key] || [key, ""];
+      const on = toggles[key] !== false;
+      return `<label class="ui-item">
+        <input type="checkbox" data-ui-key="${escapeHtml(key)}"${on ? " checked" : ""}>
+        <span>${escapeHtml(meta[0])}<small>${escapeHtml(meta[1])}</small></span>
+      </label>`;
+    }).join("");
+
+    renderBtnEditor(ui.buttons);
+
+    const editable = canDo("settings");
+    $$("#panel-ui input, #panel-ui button").forEach((el) => { el.disabled = !editable; });
+    const add = $("#btnAddRow");
+    if (add && editable) add.disabled = ui.buttons.length >= UI_MAX_BUTTONS;
+    const save = $("#uiSaveBtn");
+    if (save) save.hidden = !editable;
+  }
+
+  async function persistUiSettings(next) {
+    if (!canDo("settings")) {
+      toast("غير مصرح: تعديل واجهة التطبيق متاح للمالك والمدير فقط.", { error: true });
+      return false;
+    }
+    const base = admin.data.settings || defaultSettings();
+    const check = validateSettings(Object.assign({}, base, { ui: next }));
+    if (!check.ok) {
+      toast(firstError(check.errors), { error: true });
+      return false;
+    }
+    const btn = $("#uiSaveBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "جارٍ الحفظ…"; }
+    try {
+      const saved = await Backend.saveSettings(check.value);
+      admin.data.settings = saved;
+      admin.settingsDirty = false;
+      applySettings(saved);
+      applyUiSettings();
+      toast("تم حفظ إعدادات الواجهة — ستظهر لكل الزوار");
+      return true;
+    } catch (err) {
+      toast((err && err && err.message) || "تعذّر حفظ إعدادات الواجهة", { error: true, long: true });
+      return false;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "حفظ إعدادات الواجهة"; }
+    }
+  }
+
+  // حفظ متسلسل: نقرات متتالية سريعة لا تُطغى بعضها على بعض
+  let uiSaveChain = Promise.resolve();
+  function saveUiSettings(next) {
+    const job = () => persistUiSettings(next);
+    const run = uiSaveChain.then(job, job);
+    uiSaveChain = run.catch(() => false);
+    return run;
+  }
+
+  // المصدر الوحيد للحقيقة أثناء الحفظ: عناصر اللوحة نفسها (محدَّثة لحظيًا)
+  function readUiFromDom() {
+    const ui = defaultUiSettings();
+    $$("#uiToggleList [data-ui-key]").forEach((cb) => {
+      if (Object.prototype.hasOwnProperty.call(ui.toggles, cb.dataset.uiKey)) {
+        ui.toggles[cb.dataset.uiKey] = cb.checked;
+      }
+    });
+    ui.buttons = collectUiButtons();
+    return ui;
+  }
+
+  // حفظ مؤجَّل: تغييرات متتابعة سريعة تُدمج في كتابة واحدة
+  let uiSaveTimer = null;
+  function scheduleUiSave() {
+    admin.settingsDirty = true;
+    clearTimeout(uiSaveTimer);
+    uiSaveTimer = setTimeout(() => { uiSaveTimer = null; saveUiSettings(readUiFromDom()); }, 600);
+  }
+  function flushUiSave() {
+    if (uiSaveTimer) { clearTimeout(uiSaveTimer); uiSaveTimer = null; return saveUiSettings(readUiFromDom()); }
+    return Promise.resolve(true);
   }
 
   /* ---------- المستخدمون (المالك) ---------- */
@@ -1866,7 +2045,9 @@
             facebook: $("#sFacebook").value.trim(),
             instagram: $("#sInstagram").value.trim(),
             tiktok: $("#sTiktok").value.trim()
-          }
+          },
+          // إعدادات الواجهة التي يديرها المالك من تبويب «واجهة التطبيق»
+          ui: admin.data.settings && admin.data.settings.ui ? admin.data.settings.ui : defaultUiSettings()
         };
         const check = validateSettings(data);
         if (!check.ok) {
@@ -1894,6 +2075,43 @@
           btn.textContent = "حفظ الإعدادات";
         }
       });
+    }
+
+    /* تحكّم المالك في تفاصيل التطبيق: إظهار/إخفاء + أزرار جديدة */
+    const uiPanel = $("#panel-ui");
+    if (uiPanel) {
+      uiPanel.addEventListener("change", (e) => {
+        if (e.target.closest("[data-ui-key]")) scheduleUiSave();
+      });
+
+      uiPanel.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-btn]");
+        if (del) {
+          const rows = collectUiButtons();
+          rows.splice(Number(del.dataset.delBtn), 1);
+          renderBtnEditor(rows);
+          admin.settingsDirty = true;
+          return;
+        }
+        if (e.target.closest("#btnAddRow")) {
+          const rows = collectUiButtons();
+          if (rows.length >= UI_MAX_BUTTONS) return;
+          rows.push({ label: "", href: "" });
+          renderBtnEditor(rows);
+          admin.settingsDirty = true;
+          const inputs = $$('#btnEditor [data-field="label"]');
+          const last = inputs[inputs.length - 1];
+          if (last) last.focus();
+        }
+      });
+
+      const uiSave = $("#uiSaveBtn");
+      if (uiSave) {
+        uiSave.addEventListener("click", async () => {
+          const ok = await flushUiSave();
+          if (ok) renderUiPanel();
+        });
+      }
     }
 
     /* جدول المستخدمين: تغيير الدور */

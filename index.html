@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#ff7a45">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://athathi.shop/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="أثاثي">
+<meta property="og:url" content="https://athathi.shop/">
+<meta property="og:locale" content="ar_DZ">
+<meta property="og:title" content="أثاثي — أثاث منزلي بأسعار ومقاسات واضحة">
+<meta property="og:description" content="صالونات، غرف نوم، طاولات وخزائن بأسعار ومقاسات واضحة، مع أسعار التوصيل والتركيب وحاسبة تكلفة لكل قطعة.">
+<meta property="og:image" content="https://athathi.shop/assets/img/hero-home.jpg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -31,12 +39,12 @@
     <nav class="nav" id="nav">
       <a href="index.html" aria-current="page">الرئيسية</a>
       <a href="index.html#products">المنتجات</a>
-      <a href="discounts.html">التخفيضات</a>
-      <a href="add-product.html">لوحة التحكم</a>
+      <a href="discounts.html" id="navDiscounts" data-ui="navDiscounts">التخفيضات</a>
+      <a href="add-product.html" id="navAdmin" data-ui="navAdmin">لوحة التحكم</a>
       <a href="contact.html">تواصل معنا</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-primary" href="tel:0662492612">
+      <a class="btn btn-primary" id="headerPhone" data-ui="headerPhone" href="tel:0662492612">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
         <span>0662492612</span>
       </a>
@@ -64,14 +72,15 @@
             صالونات، غرف نوم، طاولات وخزائن — كل قطعة معروضة بصورتها وسعرها ومقاساتها الدقيقة،
             مع سعر التوصيل والتركيب واضحًا قبل أن تسأل.
           </p>
-          <div class="hero-actions">
+          <div class="hero-actions" id="heroActions" data-ui="heroCta">
             <a class="btn btn-primary btn-lg" href="#products">تصفح المنتجات</a>
             <a class="btn btn-wa btn-lg" href="https://wa.me/213662492612" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.7.1.2 1.9 3 4.6 4.1 2.3.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.4-.3z"/></svg>
               راسلنا على واتساب
             </a>
           </div>
-          <ul class="trust-chips">
+          <div class="hero-actions custom-actions" id="customActions"></div>
+          <ul class="trust-chips" id="trustChips" data-ui="trustChips">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> أسعار معلنة</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> مقاسات دقيقة</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> توصيل وتركيب</li>
@@ -81,16 +90,8 @@
         <div class="hero-visual" id="heroVisual">
           <div class="stage" id="stage">
             <div class="stage-card viewer-card">
-              <div class="scene-wrap" id="heroWrap">
-                <img class="scene-fallback" id="heroStill" src="generated/hero.png" alt="صالة عرض أثاثي: 12 قطعة أثاث منزلية بتصميم ثلاثي الأبعاد" width="1600" height="1000" decoding="async">
-                <canvas id="heroScene" class="scene-canvas" tabindex="0" role="img" aria-label="صالة عرض أثاثي ثلاثية الأبعاد — اسحب المشهد لتدويره، استخدم الأسهم للتحكم، و + أو − للتقريب"></canvas>
-                <div class="scene-tools" aria-label="أدوات التحكم في المشهد">
-                  <button type="button" class="tool-btn" id="heroPause" aria-pressed="false" title="إيقاف أو تشغيل الدوران التلقائي">⏸ إيقاف الدوران</button>
-                  <button type="button" class="tool-btn" id="heroReset" title="إعادة ضبط الزاوية">↺ إعادة الضبط</button>
-                  <button type="button" class="tool-btn tool-icon" id="heroZoomIn" title="تقريب" aria-label="تقريب المشهد">+</button>
-                  <button type="button" class="tool-btn tool-icon" id="heroZoomOut" title="تبعيد" aria-label="تبعيد المشهد">−</button>
-                  <span class="scene-hint">اسحب المشهد لتدويره</span>
-                </div>
+              <div class="scene-wrap hero-photo-wrap" id="heroWrap">
+                <img class="scene-fallback" id="heroPhoto" src="assets/img/hero-home.jpg" alt="غرفة معيشة أنيقة: صالون كريمي بطاولة قهوة خشبية وخزانة زجاجية وإضاءة دافئة" width="554" height="554" decoding="async" fetchpriority="high">
               </div>
             </div>
 
@@ -112,7 +113,7 @@
         </div>
       </div>
 
-      <div class="hero-stats">
+      <div class="hero-stats" id="heroStats" data-ui="heroStats">
         <div><strong id="statProducts">12</strong><span>قطعة معروضة</span></div>
         <div><strong id="statSale">5</strong><span>قطعة بتخفيض</span></div>
         <div><strong>7</strong><span>فئات مختلفة</span></div>
@@ -121,30 +122,7 @@
     </div>
   </section>
 
-  <!-- ================= FEATURES ================= -->
-  <section class="section">
-    <div class="container">
-      <div class="features reveal">
-        <div class="feature">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
-          <h3>أسعار شفافة</h3>
-          <p>السعر الحقيقي لكل قطعة، والسعر القديم مشطوب عند التخفيض — بلا مفاجآت في المحل.</p>
-        </div>
-        <div class="feature">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 15 3l6 6L9 21z"/><path d="M7 11l2 2M11 7l2 2M15 15l2 2"/></svg></div>
-          <h3>مقاسات دقيقة</h3>
-          <p>العرض والعمق والارتفاع بالسنتيمتر، لتعرف إن كانت القطعة تناسب غرفتك قبل الحضور.</p>
-        </div>
-        <div class="feature">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4h13v11H1z"/><path d="M14 8h4l3 3v4h-7z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></div>
-          <h3>توصيل وتركيب بسعر واضح</h3>
-          <p>سعر التوصيل والتركيب مكتوب لكل منتج، وتحسب الإجمالي بنفسك من حاسبة التكلفة.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= PRODUCTS ================= -->
+  <!-- ================= PRODUCTS (مباشرة بعد الصفحة الرئيسية) ================= -->
   <section class="section section-alt" id="products">
     <div class="container">
       <div class="section-head">
@@ -153,10 +131,10 @@
           <h2>منتجاتنا المتوفرة</h2>
           <p>اختر الفئة أو ابحث بالاسم، ثم اضغط على القطعة لعرض تفاصيلها وحساب التكلفة الكاملة.</p>
         </div>
-        <a class="btn btn-ghost" href="add-product.html">+ إضافة منتج جديد</a>
+        <a class="btn btn-ghost" id="addProductCta" data-ui="addProductCta" href="add-product.html">+ إضافة منتج جديد</a>
       </div>
 
-      <div class="toolbar">
+      <div class="toolbar" id="productToolbar" data-ui="productToolbar">
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input type="search" id="searchInput" placeholder="ابحث عن منتج… مثال: خزانة، سرير" aria-label="بحث في المنتجات">
@@ -176,7 +154,7 @@
   </section>
 
   <!-- ================= DELIVERY & INSTALLATION ================= -->
-  <section class="section" id="delivery">
+  <section class="section" id="delivery" data-ui="deliverySection">
     <div class="container">
       <div class="section-head">
         <div>
@@ -217,7 +195,7 @@
   </section>
 
   <!-- ================= CTA ================= -->
-  <section class="section" style="padding-top:0">
+  <section class="section" style="padding-top:0" data-ui="ctaBand">
     <div class="container">
       <div class="cta-band reveal">
         <div>
@@ -243,7 +221,7 @@
           <span class="brand-text"><strong>أثاثي</strong><span>للأثاث المنزلي</span></span>
         </a>
         <p style="margin-top:14px">أثاث منزلي بأسعار في المتناول ومقاسات واضحة، مع أسعار توصيل وتركيب معلنة وتواصل مباشر مع صاحب المتجر.</p>
-        <div class="socials">
+        <div class="socials" id="footerSocial" data-ui="footerSocial">
           <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg></a>
           <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="إنستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
           <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="تيك توك"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.2 1.6 3.6 3.9 3.8v2.6c-1.4.1-2.7-.3-3.9-1v5.9c0 3.4-2.4 5.7-5.5 5.7A5.4 5.4 0 0 1 5 14.5c0-3.3 2.8-5.7 6-5.3v2.7c-.4-.1-.8-.2-1.2-.2-1.4 0-2.4 1-2.4 2.4 0 1.5 1 2.5 2.4 2.5 1.5 0 2.5-1 2.5-2.6V3H16z"/></svg></a>
@@ -298,7 +276,7 @@
   </div>
 </footer>
 
-<a class="float-wa" href="https://wa.me/213662492612" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">
+<a class="float-wa" id="floatWa" data-ui="floatWa" href="https://wa.me/213662492612" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2 0 1.3 1 2.6 1.1 2.7.1.2 1.9 3 4.6 4.1 2.3.9 2.7.7 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.7.2-1.2.2-1.3-.1-.2-.2-.2-.4-.3z"/></svg>
   <span>واتساب</span>
 </a>

@@ -5,7 +5,7 @@
    - أصول ثابتة (CSS/JS/صور/أيقونات): الكاش أولًا مع تحديث بالخلفية
    - لا يتم اعتراض طلبات Supabase أو الخطوط الخارجية إطلاقًا
    ============================================================ */
-const VERSION = "athati-v2.0.0";
+const VERSION = "athati-v2.1.0";
 const SHELL_CACHE = VERSION + "-shell";
 const RUNTIME_CACHE = VERSION + "-runtime";
 
@@ -26,7 +26,7 @@ const SHELL_ASSETS = [
   "./assets/js/app.js",
   "./engine/viewer.js",
   "./generated/scene.js",
-  "./generated/hero.png",
+  "./assets/img/hero-home.jpg",
   "./generated/placeholder.png",
   "./generated/p1.png",
   "./generated/p2.png",

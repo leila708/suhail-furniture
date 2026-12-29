@@ -11,6 +11,13 @@ def audit():
     report=json.loads((folder/'build.json').read_text('utf8'))
     allowed={'generated/'+name:info['sha256'] for name,info in report['assets'].items()}
     check('generated/hero.png' in allowed and len(allowed)>1,'missing native hero or catalog')
+    # استثناء موثّق: الصور الفوتوغرافية الحقيقية المرفوعة يدويًا (وليست من مخرجات C++)
+    # تُسجَّل في photos.json مع بصمتها حتى لا يقبل الموقع أي صورة غير موثّقة
+    photos=root/'photos.json'
+    check(photos.exists(),'missing photos.json (documented photo exceptions)')
+    photo_report=json.loads(photos.read_text('utf8'))
+    check(all(re.fullmatch(r'[0-9a-f]{64}',str(v)) for v in photo_report.values()),'bad sha256 in photos.json')
+    allowed.update({k:str(v) for k,v in photo_report.items()})
     for rel,sha in {**report['sources'],**allowed}.items():
         p=root/rel
         check(p.is_file() and digest(p.read_bytes())==sha,'missing or stale source/render '+rel)

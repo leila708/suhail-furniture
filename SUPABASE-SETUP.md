@@ -20,6 +20,7 @@
    - دوال RPC آمنة (`soft_delete_product`, `restore_product`, `purge_product`, `create_snapshot`, `restore_snapshot`, `import_site_data`, `save_settings`, `set_user_role`, `update_my_name`…).
    - إضافة الجداول إلى نشر `supabase_realtime` إن وُجد (للمزامنة الحيّة).
 4. المخطط **قابل لإعادة التشغيل** (idempotent): يمكنك لصقه مرة أخرى بأمان لتحديث الدوال/السياسات دون فقدان البيانات.
+   > **مهم عند التحديث**: أعد تشغيل `schema.sql` بعد أي تعديل عليه — فالنسخة الحالية تتضمّن دعم `settings.ui` (تحكّم المالك في إظهار/إخفاء أزرار وأقسام وإضافة أزرار جديدة). إن لم تُعد التشغيل، تحفظ `save_settings` الإعدادات الأخرى وتتجاهل `ui`.
 
 > اختياري: من **Table Editor → products** يمكنك تعديل المنتجات مباشرة، لكن الأسهل إدارتها من موقعك.
 
@@ -45,7 +46,9 @@ window.ATHATI_CONFIG = {
 ## 4) إعدادات المصادقة (Auth)
 
 1. **Authentication → Providers → Email**: مدمج ومفعّل افتراضيًا.
-2. **Authentication → URL Configuration**: أضف عنوان موقعك (مثل `https://leila708.github.io/suhail-furniture/`) إلى **Site URL / Redirect URLs** إن فعّلت تأكيد البريد.
+2. **Authentication → URL Configuration**: أضف نطاق موقعك إلى **Site URL / Redirect URLs** إن فعّلت تأكيد البريد:
+   - `https://athathi.shop/` (النطاق المخصّص — انظر ملف `CNAME`)
+   - `https://leila708.github.io/suhail-furniture/` (رابط GitHub Pages الاحتياطي)
 3. **تأكيد البريد** (`Confirm email`):
    - إن أبقيته **مفعّلًا** (الافتراضي): بعد التسجيل افتح رابط التأكيد في البريد ثم سجّل الدخول.
    - لتجربة أسرع: أطفئه من **Authentication → Sign In / Providers → Email → Confirm email**.

@@ -353,6 +353,10 @@ declare
   n numeric;
   k text;
   s text;
+  ui_toggles jsonb;
+  ui_buttons jsonb;
+  i int;
+  b jsonb;
 begin
   if src is null or jsonb_typeof(src) <> 'object' then
     src := '{}'::jsonb;
@@ -446,6 +450,60 @@ begin
     end if;
     out := jsonb_set(out, array['social', k], to_jsonb(s), true);
   end loop;
+
+  -- ------------------------------------------------------------
+  -- إعدادات واجهة التطبيق (يتحكم بها المالك):
+  --   toggles: إظهار/إخفاء أزرار وأقسام —   buttons: أزرار جديدة يضيفها المالك
+  -- القيم الافتراضية: كل العناصر ظاهرة ولا توجد أزرار مخصّصة
+  -- ------------------------------------------------------------
+  ui_toggles := '{}'::jsonb;
+  foreach k in array array[
+    'heroCta', 'trustChips', 'heroStats', 'headerPhone', 'floatWa',
+    'navDiscounts', 'navAdmin', 'addProductCta', 'productToolbar',
+    'cardActions', 'deliverySection', 'ctaBand', 'footerSocial'
+  ] loop
+    ui_toggles := ui_toggles || jsonb_build_object(k, true);
+  end loop;
+
+  if src ? 'ui' and jsonb_typeof(src -> 'ui') = 'object' then
+    if src -> 'ui' ? 'toggles' and jsonb_typeof(src -> 'ui' -> 'toggles') = 'object' then
+      foreach k in array array[
+        'heroCta', 'trustChips', 'heroStats', 'headerPhone', 'floatWa',
+        'navDiscounts', 'navAdmin', 'addProductCta', 'productToolbar',
+        'cardActions', 'deliverySection', 'ctaBand', 'footerSocial'
+      ] loop
+        if src -> 'ui' -> 'toggles' ? k and jsonb_typeof(src -> 'ui' -> 'toggles' -> k) <> 'null' then
+          ui_toggles := jsonb_set(
+            ui_toggles, array[k],
+            case when (src -> 'ui' -> 'toggles' ->> k) in ('true', '1') then 'true'::jsonb else 'false'::jsonb end,
+            true
+          );
+        end if;
+      end loop;
+    end if;
+
+    ui_buttons := '[]'::jsonb;
+    if src -> 'ui' ? 'buttons' and jsonb_typeof(src -> 'ui' -> 'buttons') = 'array' then
+      i := 0;
+      for b in select value from jsonb_array_elements(src -> 'ui' -> 'buttons') loop
+        exit when i >= 6;
+        if b is null or jsonb_typeof(b) <> 'object' then continue; end if;
+        s := left(btrim(coalesce(b ->> 'label', '')), 40);
+        if char_length(s) < 2 then continue; end if;
+        if position('<' in s) > 0 or position('>' in s) > 0 then continue; end if;
+        if b ->> 'href' is null or b ->> 'href' !~* '^(https?://|tel:|mailto:|#)[^\s<>]*$' then continue; end if;
+        ui_buttons := ui_buttons || jsonb_build_object(
+          'label', s,
+          'href', left(b ->> 'href', 300)
+        );
+        i := i + 1;
+      end loop;
+    end if;
+
+    out := out || jsonb_build_object('ui', jsonb_build_object('toggles', ui_toggles, 'buttons', ui_buttons));
+  else
+    out := out || jsonb_build_object('ui', jsonb_build_object('toggles', ui_toggles, 'buttons', '[]'::jsonb));
+  end if;
 
   return out;
 end $$;

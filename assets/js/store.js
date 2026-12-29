@@ -31,6 +31,58 @@ const SITE_DEFAULTS = Object.freeze({
 
 const SITE = { ...SITE_DEFAULTS, social: { ...SITE_DEFAULTS.social } };
 
+/* ============================================================
+   إعدادات واجهة التطبيق — يتحكم بها المالك من لوحة التحكم
+   ------------------------------------------------------------
+   - toggles: إظهار/إخفاء ("حذف") أزرار وأقسام من الموقع
+   - buttons: أزرار جديدة ("إضافة أزرار") يضيفها المالك بنفسه
+   تُحفظ داخل settings.ui فتنعكس على كل الزوار عبر Supabase
+   ============================================================ */
+const UI_KEYS = [
+  "heroCta",        // أزرار الواجهة الرئيسية
+  "trustChips",     // شارات الثقة
+  "heroStats",      // شريط أرقام الواجهة
+  "headerPhone",    // زر الهاتف في الترويسة
+  "floatWa",        // زر واتساب العائم
+  "navDiscounts",   // رابط التخفيضات في القائمة
+  "navAdmin",       // رابط لوحة التحكم في القائمة
+  "addProductCta",  // زر «+ إضافة منتج جديد»
+  "productToolbar", // شريط البحث والتصنيف والترتيب
+  "cardActions",    // أزرار الاتصال/واتساب داخل بطاقة المنتج
+  "deliverySection",// قسم التوصيل والتركيب
+  "ctaBand",        // شريط الدعوة الأخير
+  "footerSocial"    // روابط التواصل في التذييل
+];
+
+const UI_MAX_BUTTONS = 6;
+
+function defaultUiSettings() {
+  const toggles = {};
+  UI_KEYS.forEach((k) => { toggles[k] = true; });
+  return { toggles, buttons: [] };
+}
+
+// تنظيف صامت: لا يُرجع أخطاء حتى لا يُسقط باقي الإعدادات
+function validateUiSettings(input) {
+  const out = defaultUiSettings();
+  if (!input || typeof input !== "object") return out;
+  const t = input.toggles && typeof input.toggles === "object" ? input.toggles : {};
+  UI_KEYS.forEach((k) => { if (t[k] !== undefined) out.toggles[k] = !!t[k]; });
+  const list = Array.isArray(input.buttons) ? input.buttons : [];
+  out.buttons = list
+    .slice(0, UI_MAX_BUTTONS)
+    .map((b) => {
+      const o = b && typeof b === "object" ? b : {};
+      const label = String(o.label === undefined || o.label === null ? "" : o.label).trim().slice(0, 40);
+      const href = String(o.href === undefined || o.href === null ? "" : o.href).trim().slice(0, 300);
+      return { label, href };
+    })
+    .filter((b) => b.label.length >= 2 && (/^https?:\/\/[^\s<>"]+$/i.test(b.href) || /^(?:tel:|mailto:|#)/i.test(b.href)));
+  return out;
+}
+
+SITE.ui = defaultUiSettings();
+
 const CATEGORIES = [
   "صالونات",
   "غرف نوم",
@@ -283,7 +335,8 @@ function defaultSettings() {
     deliveryCity: SITE_DEFAULTS.deliveryCity,
     installBase: SITE_DEFAULTS.installBase,
     freeOver: SITE_DEFAULTS.freeOver,
-    social: { ...SITE_DEFAULTS.social }
+    social: { ...SITE_DEFAULTS.social },
+    ui: defaultUiSettings()
   };
 }
 
@@ -348,6 +401,9 @@ function validateSettings(input) {
     }
   });
 
+  // إعدادات الواجهة: تنظيف صامت دون تسجيل أخطاء
+  out.ui = validateUiSettings(src.ui);
+
   const ok = Object.keys(errors).length === 0;
   return { ok, errors, value: out };
 }
@@ -368,6 +424,7 @@ function applySettings(settings) {
   SITE.installBase = s.installBase;
   SITE.freeOver = s.freeOver;
   SITE.social = { ...s.social };
+  SITE.ui = s.ui;
   return SITE;
 }
 

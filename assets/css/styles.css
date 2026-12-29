@@ -1972,3 +1972,121 @@ table.admin img {
   .dash-tab { padding: 9px 12px; font-size: 12.5px; }
   .demo-role { width: 100%; justify-content: space-between; }
 }
+
+
+/* ============================================================
+   بطل الصفحة الرئيسية: صورة حقيقية (assets/img/hero-home.jpg)
+   بدل المشهد WebGL2 — تُدار بواسطة المالك من لوحة التحكم
+   ============================================================ */
+.scene-wrap.hero-photo-wrap { aspect-ratio: 1 / 1; }
+.scene-wrap.hero-photo-wrap .scene-fallback {
+  object-fit: cover;
+  filter: none;
+  transform: scale(1.001);
+}
+.scene-wrap.hero-photo-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 248, 244, .10) 0%, transparent 32%, rgba(25, 28, 43, .18) 100%);
+}
+
+/* أزرار إضافية يضيفها المالك (تظهر بعد أزرار الواجهة) */
+.custom-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.custom-actions:empty { display: none; }
+
+/* ============================================================
+   تحكم المالك في تفاصيل التطبيق (إظهار/إخفاء عناصر + أزرار مخصّصة)
+   ============================================================ */
+.ui-group { margin-top: 22px; }
+.ui-group > h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.ui-group > p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.ui-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+.ui-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.ui-item:hover { border-color: #ffd0bb; background: #fffaf7; }
+.ui-item:active { transform: scale(.99); }
+.ui-item input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; flex: 0 0 auto; }
+.ui-item span { font-size: 13.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45; }
+.ui-item small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+
+.btn-editor { display: grid; gap: 10px; }
+.btn-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.6fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: #fffdfb;
+}
+.btn-row input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+}
+.btn-row input:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.btn-del {
+  width: 36px; height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #c0392b;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+.btn-del:hover { background: #fdecea; border-color: #f3b6b0; }
+.btn-add-row {
+  justify-self: start;
+  padding: 9px 16px;
+  border: 1px dashed var(--brand);
+  border-radius: 999px;
+  background: #fff7f3;
+  color: var(--brand-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-add-row:hover { background: #ffefe7; }
+.btn-add-row:disabled { opacity: .5; cursor: not-allowed; }
+.ui-empty { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .scene-wrap.hero-photo-wrap { aspect-ratio: 5 / 4; }
+}
+@media (max-width: 560px) {
+  .ui-list { grid-template-columns: 1fr; }
+  .btn-row { grid-template-columns: 1fr; }
+  .btn-del { width: 100%; }
+}
+
+/* إخفاء أزرار البطاقات عندما يطفئها المالك */
+body.hide-card-actions .card-actions { display: none !important; }
