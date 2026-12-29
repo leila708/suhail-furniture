@@ -47,8 +47,8 @@ window.ATHATI_CONFIG = {
 
 1. **Authentication → Providers → Email**: مدمج ومفعّل افتراضيًا.
 2. **Authentication → URL Configuration**: أضف نطاق موقعك إلى **Site URL / Redirect URLs** إن فعّلت تأكيد البريد:
-   - `https://athathi.shop/` (النطاق المخصّص — انظر ملف `CNAME`)
-   - `https://leila708.github.io/suhail-furniture/` (رابط GitHub Pages الاحتياطي)
+   - `https://athathi.shop/` (النطاق الاحترافي — فعّله عند شراء النطاق، انظر الاستثناء 8 في README)
+   - `https://leila708.github.io/suhail-furniture/` (الرابط المنشور حاليًا)
 3. **تأكيد البريد** (`Confirm email`):
    - إن أبقيته **مفعّلًا** (الافتراضي): بعد التسجيل افتح رابط التأكيد في البريد ثم سجّل الدخول.
    - لتجربة أسرع: أطفئه من **Authentication → Sign In / Providers → Email → Confirm email**.
